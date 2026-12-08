@@ -23,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      checks: read # when the head commit was pushed (its earliest check suite)
       contents: read # checkout
       issues: write
       pull-requests: write # labels and comments on pull requests

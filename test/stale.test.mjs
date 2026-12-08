@@ -7,7 +7,7 @@ import { linkedIssues } from '../scripts/lib/stale.mjs';
 
 const BOT = { login: 'github-actions[bot]', type: 'Bot' };
 function world() {
-  return { issues: {}, comments: {}, prs: [], events: {}, reviews: {}, files: {}, calls: [] };
+  return { issues: {}, comments: {}, prs: [], events: {}, reviews: {}, files: {}, suites: {}, calls: [] };
 }
 async function run(w, { now } = {}) {
   const server = createServer((req, res) => {
@@ -41,6 +41,10 @@ async function run(w, { now } = {}) {
       if ((m = /^\/repos\/o\/r\/issues\/(\d+)\/events$/.exec(p))) return json(200, w.events[m[1]] || []);
       if ((m = /^\/repos\/o\/r\/pulls\/(\d+)\/reviews$/.exec(p))) return json(200, w.reviews[m[1]] || []);
       if ((m = /^\/repos\/o\/r\/pulls\/(\d+)\/files$/.exec(p))) return json(200, w.files[m[1]] || []);
+      if ((m = /^\/repos\/o\/r\/commits\/([^/]+)\/check-suites$/.exec(p))) {
+        const suites = w.suites[m[1]] || [];
+        return json(200, { total_count: suites.length, check_suites: suites });
+      }
       if ((m = /^\/repos\/o\/r\/issues\/(\d+)\/assignees$/.exec(p))) return json(200, {});
       return json(404, {});
     });
@@ -75,6 +79,9 @@ test('pull requests left waiting are labelled stale after 72 hours, and never cl
   w.reviews[21] = [review];
   w.events[22] = [{ event: 'labeled', label: { name: 'needs-source' }, created_at: '2026-12-07T10:00:00Z' }];
   w.events[23] = [{ event: 'labeled', label: { name: 'needs-self-review' }, created_at: '2026-12-01T10:00:00Z' }];
+  // #21's head, and the one #20 later moves to, were pushed after sophie's review landed.
+  w.suites.bbb = [{ created_at: '2026-12-07T12:00:00Z' }];
+  w.suites.ccc = [{ created_at: '2026-12-07T12:00:00Z' }];
 
   // 48 hours on: nothing yet.
   let r = await run(w, { now: '2026-12-09T10:00:00.000Z' });
@@ -105,6 +112,27 @@ test('pull requests left waiting are labelled stale after 72 hours, and never cl
   w.prs[0].head = { sha: 'ccc' };
   await run(w, { now: '2026-12-10T14:00:00.000Z' });
   assert.ok(!has(w.prs[0], 'stale'));
+});
+
+test('a review of an older commit still goes stale if the head was pushed before it landed', async () => {
+  const w = world();
+  const pr = (n, extra) => ({ number: n, state: 'open', title: 't', body: '', user: { login: 'eve' }, author_association: 'CONTRIBUTOR', labels: [], head: { sha: 'ddd' }, ...extra });
+  w.prs = [
+    pr(50), // the review was written against an older commit, but the head was pushed before it landed
+    pr(51, { head: { sha: 'eee' } }), // the push time is unknown
+  ];
+  const review = { id: 199, user: { login: 'sophie' }, author_association: 'OWNER', state: 'CHANGES_REQUESTED', submitted_at: '2026-12-07T10:00:00Z', commit_id: 'aaa' };
+  w.reviews[50] = [review];
+  w.reviews[51] = [review];
+  // Two suites for #50's head: the push itself at 08:00, a late app at 12:00. The earliest counts.
+  w.suites.ddd = [{ created_at: '2026-12-07T12:00:00Z' }, { created_at: '2026-12-07T08:00:00Z' }];
+
+  const r = await run(w, { now: '2026-12-10T11:00:00.000Z' });
+  assert.equal(r.code, 0, r.stderr);
+  assert.ok(has(w.prs[0], 'stale'), 'the head was pushed before the review, so it has not moved since');
+  assert.match(said(w, 50), /waited 72 hours: the changes sophie requested/);
+  assert.ok(!has(w.prs[1], 'stale'), 'a head whose push time is unknown counts as a response');
+  assert.equal(said(w, 51), '');
 });
 
 test('a requirement that is now met is not a reason, and the overdue one is the one named', async () => {

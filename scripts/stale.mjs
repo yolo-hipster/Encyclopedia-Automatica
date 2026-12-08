@@ -55,6 +55,18 @@ const WAITING = {
 };
 
 /**
+ * When the head commit was pushed, or null if unknown: the earliest check suite GitHub made
+ * for it. A suite is created when the commit lands; re-runs and late apps add more, so the
+ * earliest is the push.
+ */
+async function pushedAt(sha) {
+  const res = await gh.request('GET', `/repos/{repo}/commits/${sha}/check-suites?per_page=100`);
+  if (!res.ok) return null;
+  const times = (res.data?.check_suites || []).map((s) => s.created_at).filter(Boolean).sort();
+  return times.at(0) || null;
+}
+
+/**
  * Why this pull request is stale, or null: { key, why }. `key` names the waiting episode,
  * so its notice is posted once.
  */
@@ -83,7 +95,12 @@ async function staleReason(pr, labels) {
   }
   const asked = [...latest.values()].filter((r) => r.state === 'CHANGES_REQUESTED').sort((a, b) => a.submitted_at.localeCompare(b.submitted_at)).at(-1);
   if (!asked) return null;
-  if (asked.commit_id && pr.head?.sha && asked.commit_id !== pr.head.sha) return null; // the head moved: that's a response
+  if (asked.commit_id && pr.head?.sha && asked.commit_id !== pr.head.sha) {
+    // commit_id is the commit the reviewer was looking at, which can be older than the head by
+    // the time the review lands. Only a head pushed after the review is a response to it.
+    const pushed = await pushedAt(pr.head.sha);
+    if (!pushed || new Date(pushed) > new Date(asked.submitted_at)) return null;
+  }
   if (hoursBetween(asked.submitted_at, now()) < STALE_HOURS) return null;
   return { key: `review:${asked.id}`, why: `the changes ${asked.user.login} requested on ${fmt(asked.submitted_at)} haven't been addressed (the branch hasn't changed since)` };
 }
