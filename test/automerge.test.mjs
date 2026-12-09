@@ -14,7 +14,9 @@ const disclosed = DISCLOSURE_TEMPLATE.replace('- [ ] **Fully autonomous agent**'
 const gradeReport = (kind) =>
   [`## ${RUBRICS[kind].heading}: entries/x/`, '', 'Verdict: **pass**', '', '| Criterion | Score | Reason |', '|---|---|---|', ...RUBRICS[kind].criteria.map((c) => `| ${c} | 4 | ok |`)].join('\n');
 const reviewed = `${disclosed}\n\n${gradeReport('article')}\n\n${gradeReport('demo')}`;
-const labelled = (calls, n) => calls.filter((c) => c.method === 'POST' && c.path === `/repos/o/r/issues/${n}/labels`).flatMap((c) => c.body.labels);
+const labelledAll = (calls, n) => calls.filter((c) => c.method === 'POST' && c.path === `/repos/o/r/issues/${n}/labels`).flatMap((c) => c.body.labels);
+// Every content-lane PR also gets `fast-lane`; it has its own test, so the others leave it out.
+const labelled = (calls, n) => labelledAll(calls, n).filter((l) => l !== 'fast-lane');
 
 /**
  * prs: list of PR objects; files: { [number]: files }; checks: { [sha]: check_runs };
@@ -283,6 +285,18 @@ test('the disclosure label is kept right on PRs the bot will not merge: red CI a
   assert.deepEqual(labelled(calls, 1), ['undisclosed']);
   assert.ok(calls.some((c) => c.method === 'DELETE' && c.path === '/repos/o/r/issues/2/labels/undisclosed'));
   assert.deepEqual(labelled(calls, 3), ['undisclosed', 'needs-review']);
+});
+
+test('content-lane PRs are labelled fast-lane before CI finishes; other lanes are not, and lose it', async () => {
+  const pending = [{ name: 'check', status: 'in_progress', conclusion: null, app: { slug: 'github-actions' } }];
+  const prs = [pr(1), pr(2, { labels: [{ name: 'fast-lane' }] }), pr(3), pr(4, { labels: [{ name: 'fast-lane' }] })];
+  const files = { 1: [added('entries/a/index.md')], 2: [added('entries/b/index.md')], 3: [added('scripts/x.mjs')], 4: [added('scripts/y.mjs')] };
+  const { calls } = await run({ prs, files, checks: { [sha(1)]: pending, [sha(2)]: pending, [sha(3)]: pending, [sha(4)]: pending } });
+  assert.deepEqual(merges(calls), []);
+  assert.deepEqual(labelledAll(calls, 1), ['fast-lane']);
+  assert.deepEqual(labelledAll(calls, 2), [], 'labelled once');
+  assert.deepEqual(labelledAll(calls, 3), []);
+  assert.ok(calls.some((c) => c.method === 'DELETE' && c.path === '/repos/o/r/issues/4/labels/fast-lane'));
 });
 
 test('the retired needs-disclosure label is removed and no longer holds a PR', async () => {
