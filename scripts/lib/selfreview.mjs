@@ -1,6 +1,7 @@
-// The self-review every content pull request must carry in its description: the report of
-// the house grading skill (grade-article for an entry or translation, grade-demo for a demo),
-// run by the contributor before opening the PR.
+// Reads a grade report: the output of the house grading skills (grade-article for an entry or
+// translation, grade-demo for a demo). The merge bot uses it to read the grade a maintainer
+// puts in an approving review (scripts/lib/selection.mjs). Contributors are no longer required
+// to paste a self-review into their pull request; the skills still tell them to grade and fix.
 //
 // No dependencies on purpose: the privileged auto-merge job imports it without npm install.
 // The description is a stranger's text: this only reads it, and nothing here is echoed back.

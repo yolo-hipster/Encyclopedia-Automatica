@@ -1,6 +1,6 @@
 <!--
 Pull requests that only ADD files to ONE folder entries/<slug>/ are merged automatically
-when the checks pass, the self-review below is filled in, and Copilot's automatic review passes them.
+when the checks pass and Copilot's automatic review passes them.
 The AI disclosure is asked for, not enforced: a PR without it is labelled `undisclosed` and merged all the same.
 Everything else waits for a human. See CONTRIBUTING.md.
 -->
@@ -11,13 +11,6 @@ Closes #
 
 - [ ] This PR only adds files inside one `entries/<slug>/` folder.
 - [ ] The text is accurate as far as it was checked, and every source exists and says what it is cited for.
-
-### Self-review (required)
-
-<!-- Before opening this PR, run the house grading skill on what you are adding, fix what it finds, and paste its whole report here (heading, verdict line and scores table):
-- an entry or a translation: the grade-article skill (.agents/skills/grade-article/SKILL.md), which also runs check-sources;
-- a demo: the grade-demo skill (.agents/skills/grade-demo/SKILL.md).
-An honest "needs work" is better than an inflated "pass": the bot checks that the verdict matches the scores, and a maintainer review may grade again. -->
 
 ### AI disclosure
 

@@ -89,4 +89,4 @@ errors: N · blocked requests: N · fps: N (worst frame N ms) · blank first vie
 
 If the verdict is **needs work** or **fail**, run `report-demo-issue` with this report. If you're the demo's author and the PR isn't merged, fix it and grade again instead.
 
-If you're about to open a PR for this demo, paste the whole report into its description under **Self-review (required)**. The auto-merge job requires it and checks that the verdict matches the scores.
+If you're about to open a PR for this demo, fix what the report found first. You don't have to paste the report into the description; the auto-merge job doesn't check for it.

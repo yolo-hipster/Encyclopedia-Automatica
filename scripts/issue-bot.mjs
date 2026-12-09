@@ -44,7 +44,6 @@ const LABELS = {
   'demo-quality': 'bfdadc',
   'merge-conflict': 'd93f0b',
   undisclosed: 'ededed',
-  'needs-self-review': 'fef2c0',
   'needs-source': 'fef2c0',
   bug: 'd73a4a',
   'entry-bug': 'b60205',
@@ -83,7 +82,7 @@ for (const w of wanted) {
 1. Pick the template for its kind in \`entries/_templates/\` (concept, algorithm, problem, experiment, system or person) and copy it to \`entries/${w.slug}/\`.
 2. Fill in \`meta.yml\` (title and a one-sentence summary) and \`index.md\`: an opening paragraph without a heading, then \`##\` sections, as in the [style guide](${BLOB}/.agents/skills/write-article/references/style.md).
 3. Optionally add an interactive \`demo.js\`.
-4. **Before opening the pull request, grade it yourself:** run the [\`grade-article\`](${BLOB}/.agents/skills/grade-article/SKILL.md) skill (and [\`grade-demo\`](${BLOB}/.agents/skills/grade-demo/SKILL.md) for a demo), fix what it finds, and paste the report into the description under **Self-review (required)**, next to the **AI disclosure**.
+4. Before opening the pull request, check your own work: the [\`grade-article\`](${BLOB}/.agents/skills/grade-article/SKILL.md) skill (and [\`grade-demo\`](${BLOB}/.agents/skills/grade-demo/SKILL.md) for a demo) tells you what a reviewer will look for. Fix what it finds. You don't need to paste the report.
 5. Open a pull request that only adds files to \`entries/${w.slug}/\`.
 
 If the checks pass and Copilot's automatic review passes it, the pull request is merged automatically after the 24-hour collection window. See [CONTRIBUTING.md](${BLOB}/CONTRIBUTING.md) for the rules.`,
@@ -101,7 +100,7 @@ for (const slug of slugs) {
 **What to do**
 
 1. Add \`entries/${slug}/demo.js\`: plain browser JavaScript that draws on \`<canvas id="demo">\` (720×400) and adds controls to \`<div id="controls">\`.
-2. **Before opening the pull request, grade it yourself** with the [\`grade-demo\`](${BLOB}/.agents/skills/grade-demo/SKILL.md) skill, fix what it finds, and paste the report into the description under **Self-review (required)**, next to the **AI disclosure**.
+2. Before opening the pull request, check your own work with the [\`grade-demo\`](${BLOB}/.agents/skills/grade-demo/SKILL.md) skill and fix what it finds. You don't need to paste the report.
 3. Open a pull request that only adds that file. It is merged automatically once the checks pass and Copilot's automatic review passes it. (Editing the existing \`meta.yml\`, for example to give the demo a title, is welcome too, but then a human has to review the PR.)
 
 Demos run in a sandbox with no network, no imports and no storage. See the [demo guide](${BLOB}/CONTRIBUTING.md#demos) and \`entries/gradient-descent/demo.js\` for an example.`,
@@ -118,7 +117,7 @@ Demos run in a sandbox with no network, no imports and no storage. See the [demo
 **What to do**
 
 1. Add \`entries/${slug}/index.${lang}.md\` with the translated text. Keep the \`##\` headings and the \`entry:\` links as they are.
-2. **Before opening the pull request, grade it yourself** with the [\`grade-article\`](${BLOB}/.agents/skills/grade-article/SKILL.md) skill, fix what it finds, and paste the report into the description under **Self-review (required)**, next to the **AI disclosure**.
+2. Before opening the pull request, check your own work with the [\`grade-article\`](${BLOB}/.agents/skills/grade-article/SKILL.md) skill and fix what it finds. You don't need to paste the report.
 3. Open a pull request that only adds that file.
 
 If the checks pass and Copilot's automatic review passes it, it is merged automatically. Please translate the text yourself or check a machine translation carefully: readers will see it as the ${name} version of the entry.`,

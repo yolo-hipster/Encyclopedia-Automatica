@@ -1,4 +1,4 @@
-// The self-review (grade report) parser used by the auto-merge job.
+// The grade-report parser. The merge bot uses it to read a maintainer's grade; a self-review is no longer required.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkSelfReview, parseSelfReview, requiredReviews, verdictFor, RUBRICS } from '../scripts/lib/selfreview.mjs';
