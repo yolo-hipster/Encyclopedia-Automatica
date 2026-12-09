@@ -1,0 +1,19 @@
+title: Byte-Pair Encoding
+summary: A method that builds a vocabulary of word pieces by repeatedly merging the pair of symbols that occurs most often, so any word can be written with a fixed set of units.
+hook: "**byte-pair encoding**, which splits text into pieces for language models, began in 1994 as a file-compression routine published in a magazine for C programmers"
+kind: algorithm
+infobox:
+  task: "Splitting text into a fixed vocabulary of subword units"
+  introduced_by: "Philip Gage, as a data compression method"
+  year: 1994
+  key_parameters: "The number of merge operations"
+  variants: "Byte-level BPE; joint BPE over two languages"
+tags: [natural-language-processing, tokenization, data-compression]
+related: [tokenization, embedding, large-language-model, transformer, context-window]
+sources:
+  - title: "Gage (1994), A New Algorithm for Data Compression, C Users Journal, February 1994"
+    url: https://jacobfilipp.com/DrDobbs/articles/CUJ/1994/9402/gage/gage.htm
+  - title: "Sennrich, Haddow and Birch (2016), Neural Machine Translation of Rare Words with Subword Units, ACL 2016"
+    url: https://arxiv.org/abs/1508.07909
+  - title: "Hugging Face, Transformers documentation: Summary of the tokenizers"
+    url: https://huggingface.co/docs/transformers/tokenizer_summary
