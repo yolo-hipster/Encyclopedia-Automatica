@@ -11,7 +11,9 @@ A pull request can be merged automatically when **all** of these are true:
 3. Every file has an allowed name (below).
 4. The checks pass: validation, site build, and the demo loading in a headless browser without errors.
 5. **Copilot's automatic review passes** the PR's latest commit: its verdict is "Approval recommended", or it recommends changes but lists only low-severity notes. This is the signal to merge; no maintainer approval is needed. If it finds more than that, fix it and push: Copilot reviews every push. With no readable review from Copilot, nothing is merged.
-6. No maintainer has requested changes. A maintainer review is optional, but its "changes requested" blocks the merge, and its grade is used when several attempts compete.
+6. No maintainer has requested changes.
+
+A pull request that fits rules 1 to 3 gets the `fast-lane` label within about 15 minutes of being opened. It means no person has to merge it: the robot does, once the checks and Copilot's review pass. A maintainer review is optional, but its "changes requested" blocks the merge, and its grade is used when several attempts compete.
 
 ### Best of several
 

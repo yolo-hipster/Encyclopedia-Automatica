@@ -21,6 +21,8 @@
 // a PR without it gets the `undisclosed` label and one comment, and goes on like any other.
 // The label comes off when the description has the disclosure.
 //
+// Content-lane pull requests carry the `fast-lane` label from the first run that sees them.
+//
 // No self-review is required. The writing skills still tell contributors to grade their work
 // and fix what the grade finds before opening a pull request, but the description doesn't
 // have to carry the report and nothing here checks for it.
@@ -130,6 +132,8 @@ function maintainerSays(pr, reviews) {
  * Check one pull request. Returns a status string when it can't be merged yet, or
  * { candidate } when everything but approval and selection is in order.
  */
+const FAST_LANE = 'fast-lane';
+
 async function assess(pr) {
   const n = pr.number;
   const labels = new Set(pr.labels.map((l) => l.name));
@@ -154,11 +158,17 @@ async function assess(pr) {
   }
   if (disclosure.ok && labels.has('undisclosed')) await removeLabel(n, 'undisclosed');
 
+  // A pull request in the content lane (it only adds files to one entry folder) is labelled
+  // `fast-lane` as soon as it is seen, before CI finishes, so its author knows no person has
+  // to merge it. The label follows the files: it comes off if a later push leaves the lane.
+  const files = await gh.paginate(`/repos/{repo}/pulls/${n}/files`, 3000);
+  let lane = classifyPR(files.map((f) => ({ filename: f.filename, status: f.status })));
+  if (lane.lane === 'content' && !labels.has(FAST_LANE)) await addLabel(n, FAST_LANE);
+  if (lane.lane !== 'content' && labels.has(FAST_LANE)) await removeLabel(n, FAST_LANE);
+
   if (!(await ciPassed(pr.head.sha))) return 'waiting';
   if (await copilotPending(pr.head.sha)) return 'awaiting-copilot';
 
-  const files = await gh.paginate(`/repos/{repo}/pulls/${n}/files`, 3000);
-  let lane = classifyPR(files.map((f) => ({ filename: f.filename, status: f.status })));
   let fixShape = null;
   if (lane.lane !== 'content') {
     fixShape = classifyFix(files.map((f) => ({ filename: f.filename, status: f.status, changes: f.changes })));
