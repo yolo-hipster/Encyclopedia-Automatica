@@ -1,0 +1,21 @@
+title: Data Augmentation
+summary: Data augmentation creates training examples from existing ones using transformations that preserve the task target or update it in a defined way.
+tags: [machine-learning, training, datasets]
+related: [classification, regularization, cross-validation, overfitting]
+sources:
+  - title: TensorFlow Core, Data augmentation
+    url: https://www.tensorflow.org/tutorials/images/data_augmentation
+  - title: "Zhang et al. (2018), mixup: Beyond Empirical Risk Minimization"
+    url: https://arxiv.org/abs/1710.09412
+  - title: scikit-learn, Common pitfalls and recommended practices
+    url: https://scikit-learn.org/stable/common_pitfalls.html
+  - title: scikit-learn, Cross-validation iterators for grouped data
+    url: https://scikit-learn.org/stable/modules/cross_validation.html#cross-validation-iterators-for-grouped-data
+  - title: "Sennrich et al. (2016), Improving Neural Machine Translation Models with Monolingual Data"
+    url: https://aclanthology.org/P16-1009/
+  - title: "Park et al. (2019), SpecAugment: A Simple Data Augmentation Method for Automatic Speech Recognition"
+    url: https://arxiv.org/abs/1904.08779
+  - title: "Shorten and Khoshgoftaar (2019), A survey on Image Data Augmentation for Deep Learning"
+    url: https://link.springer.com/article/10.1186/s40537-019-0197-0
+  - title: "Hartmann et al. (2016), Two-Stage Data Augmentation for Low-Resourced Speech Recognition"
+    url: https://www.isca-archive.org/interspeech_2016/hartmann16b_interspeech.html
