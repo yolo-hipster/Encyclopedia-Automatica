@@ -161,6 +161,8 @@ Several fixes for the same bug are welcome and are collected like attempts at an
 
 ## Picking an issue
 
+Issues the robot opens carry a label with what they are worth on the [contributors leaderboard](https://yolo-hipster.github.io/Encyclopedia-Automatica/stats/): `3 points` for an entry or a demo, `1 point` for a translation.
+
 You don't need to ask or claim anything. Any open issue is yours to attempt: open a pull request that says `Closes #N`. Someone else may be working on the same one, and that's fine: several attempts at one issue are welcome, and the best-reviewed one is merged (see [Best of several](#best-of-several)).
 
 ## Waiting pull requests

@@ -17,6 +17,7 @@ import { dirname, join } from 'node:path';
 import { Marked } from 'marked';
 import YAML from 'yaml';
 import { KINDS, LANGS, isSafeHref, placedDemos } from './lib/rules.mjs';
+import { POINTS } from './lib/points.mjs';
 import { ROOT, listSlugs, loadEntry } from './lib/entries.mjs';
 import { blame, blameableFiles, commitDiff, entryCommits, hasGit } from './lib/history.mjs';
 import { loadPaths } from './lib/paths.mjs';
@@ -1405,7 +1406,7 @@ function statsPage(stats, contributors) {
     .map(([d, n]) => `<div class="bar" style="--h:${((n / max) * 100).toFixed(1)}%" title="${d}: ${n}"><span>${n || ''}</span></div>`)
     .join('');
   const leaders = [...history.people.entries()]
-    .map(([name, p]) => ({ name, ...p, total: p.entries * 3 + p.demos * 3 + p.translations + p.images }))
+    .map(([name, p]) => ({ name, ...p, total: p.entries * POINTS.entry + p.demos * POINTS.demo + p.translations * POINTS.translation + p.images * POINTS.image }))
     .sort((a, b) => b.total - a.total)
     .slice(0, 50);
   const outcomes = stats
@@ -1434,7 +1435,7 @@ ${outcomes}
 ${behaviourSection(contributors)}
 <h2>Leaderboard</h2>
 <p class="hint">Who added what, with links to their entries: <a href="${BASE}contributors/">Contributors</a>.</p>
-<p class="hint">By git author name. Entries and demos count 3 points, translations and images 1.</p>
+<p class="hint">By git author name. Entries count ${POINTS.entry} points, demos ${POINTS.demo}, translations ${POINTS.translation} and images ${POINTS.image}. Open issues carry a label with what they are worth.</p>
 <table class="board"><thead><tr><th>#</th><th>Contributor</th><th>Entries</th><th>Demos</th><th>Translations</th><th>Images</th><th>Points</th></tr></thead><tbody>${leaders
     .map(
       (p, i) =>
