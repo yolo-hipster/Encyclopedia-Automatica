@@ -1,0 +1,17 @@
+title: Cross-Validation
+summary: A way to estimate how well a model will predict new data by repeatedly training it on part of the available data and testing it on the part held back.
+hook: "a 1995 study of over half a million training runs concluded that ten-fold stratified **cross-validation** was the best choice for picking a model, even when computing power allowed more folds"
+kind: concept
+infobox:
+  field: Statistics and machine learning
+  used_in: "Estimating a model's accuracy on new data; choosing between models and settings"
+  key_results: "Ten-fold stratified cross-validation recommended for model selection (Kohavi, 1995)"
+tags: [machine-learning, statistics, model-evaluation]
+related: [overfitting, data-augmentation, classification, regularization, bias-variance-tradeoff]
+sources:
+  - title: "scikit-learn user guide, Cross-validation: evaluating estimator performance"
+    url: https://scikit-learn.org/stable/modules/cross_validation.html
+  - title: "Kohavi (1995), A Study of Cross-Validation and Bootstrap for Accuracy Estimation and Model Selection, IJCAI 1995, pp. 1137–1144"
+    url: https://ijcai.org/proceedings/1995/147
+  - title: "Stone (1974), Cross-Validatory Choice and Assessment of Statistical Predictions, Journal of the Royal Statistical Society, Series B, 36(2), 111–147"
+    url: https://doi.org/10.1111/j.2517-6161.1974.tb00994.x
