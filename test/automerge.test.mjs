@@ -14,7 +14,9 @@ const disclosed = DISCLOSURE_TEMPLATE.replace('- [ ] **Fully autonomous agent**'
 const gradeReport = (kind) =>
   [`## ${RUBRICS[kind].heading}: entries/x/`, '', 'Verdict: **pass**', '', '| Criterion | Score | Reason |', '|---|---|---|', ...RUBRICS[kind].criteria.map((c) => `| ${c} | 4 | ok |`)].join('\n');
 const reviewed = `${disclosed}\n\n${gradeReport('article')}\n\n${gradeReport('demo')}`;
-const labelled = (calls, n) => calls.filter((c) => c.method === 'POST' && c.path === `/repos/o/r/issues/${n}/labels`).flatMap((c) => c.body.labels);
+const labelledAll = (calls, n) => calls.filter((c) => c.method === 'POST' && c.path === `/repos/o/r/issues/${n}/labels`).flatMap((c) => c.body.labels);
+// Every content-lane PR also gets `fast-lane`; it has its own test, so the others leave it out.
+const labelled = (calls, n) => labelledAll(calls, n).filter((l) => l !== 'fast-lane');
 
 /**
  * prs: list of PR objects; files: { [number]: files }; checks: { [sha]: check_runs };
@@ -55,7 +57,7 @@ async function run({ prs, files = {}, checks = {}, reviews = {}, issues = {}, en
     execFile(
       'node',
       ['scripts/automerge.mjs'],
-      { env: { PATH: process.env.PATH, GITHUB_TOKEN: 't', GITHUB_REPOSITORY: 'o/r', GITHUB_API_URL: `http://127.0.0.1:${server.address().port}`, ...env } },
+      { env: { PATH: process.env.PATH, GITHUB_TOKEN: 't', GITHUB_REPOSITORY: 'o/r', GITHUB_API_URL: `http://127.0.0.1:${server.address().port}`, COLLECT_HOURS: '24', ...env } },
       (err, stdout, stderr) => resolve({ code: err?.code || 0, stdout, stderr }),
     ),
   );
@@ -285,6 +287,18 @@ test('the disclosure label is kept right on PRs the bot will not merge: red CI a
   assert.deepEqual(labelled(calls, 3), ['undisclosed', 'needs-review']);
 });
 
+test('content-lane PRs are labelled fast-lane before CI finishes; other lanes are not, and lose it', async () => {
+  const pending = [{ name: 'check', status: 'in_progress', conclusion: null, app: { slug: 'github-actions' } }];
+  const prs = [pr(1), pr(2, { labels: [{ name: 'fast-lane' }] }), pr(3), pr(4, { labels: [{ name: 'fast-lane' }] })];
+  const files = { 1: [added('entries/a/index.md')], 2: [added('entries/b/index.md')], 3: [added('scripts/x.mjs')], 4: [added('scripts/y.mjs')] };
+  const { calls } = await run({ prs, files, checks: { [sha(1)]: pending, [sha(2)]: pending, [sha(3)]: pending, [sha(4)]: pending } });
+  assert.deepEqual(merges(calls), []);
+  assert.deepEqual(labelledAll(calls, 1), ['fast-lane']);
+  assert.deepEqual(labelledAll(calls, 2), [], 'labelled once');
+  assert.deepEqual(labelledAll(calls, 3), []);
+  assert.ok(calls.some((c) => c.method === 'DELETE' && c.path === '/repos/o/r/issues/4/labels/fast-lane'));
+});
+
 test('the retired needs-disclosure label is removed and no longer holds a PR', async () => {
   const p = pr(6, { body: gradeReport('article'), labels: [{ name: 'needs-disclosure' }, { name: 'undisclosed' }] });
   const { calls } = await run({ prs: [p], files: { 6: [added('entries/y/index.md')] }, checks: { [p.head.sha]: green } });
@@ -330,13 +344,22 @@ const rivals = () => ({
 });
 const told = (calls, n) => calls.filter((c) => c.method === 'POST' && c.path === `/repos/o/r/issues/${n}/comments`).map((c) => c.body.body).join('\n');
 
-test('attempts at the same entry are collected for 24 hours before anything merges', async () => {
+// The harness sets COLLECT_HOURS to 24 so these tests have a window to stand in; the default has its own test below.
+test('attempts at the same entry are collected for the window before anything merges', async () => {
   const r = await run({ ...rivals(), env: { AUTOMERGE_NOW: '2026-12-08T20:00:00Z' } });
   assert.equal(r.code, 0, r.stderr);
   assert.deepEqual(merges(r.calls), []);
   assert.deepEqual(labelled(r.calls, 1), ['copilot-approved', 'collecting']);
   assert.deepEqual(labelled(r.calls, 2), ['copilot-approved', 'collecting']);
   assert.match(told(r.calls, 2), /collected until \*\*2026-12-09 06:00 UTC\*\*/);
+});
+
+test('by default the window is 15 minutes from the first attempt', async () => {
+  let r = await run({ ...rivals(), env: { COLLECT_HOURS: '', AUTOMERGE_NOW: '2026-12-08T06:10:00Z' } });
+  assert.deepEqual(merges(r.calls), []);
+  assert.match(told(r.calls, 1), /collected until \*\*2026-12-08 06:15 UTC\*\*/);
+  r = await run({ ...rivals(), env: { COLLECT_HOURS: '', AUTOMERGE_NOW: '2026-12-08T06:16:00Z' } });
+  assert.equal(merges(r.calls).length, 1);
 });
 
 test('an attempt already told it is being collected is not told again', async () => {

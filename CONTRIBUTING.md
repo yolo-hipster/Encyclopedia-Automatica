@@ -13,9 +13,11 @@ A pull request can be merged automatically when **all** of these are true:
 5. **Copilot's automatic review passes** the PR's latest commit: its verdict is "Approved" or "Approval recommended"; or it recommends changes but lists only low-severity notes; or it says "Needs a closer look" with nothing open above a low-severity note (the pull request is then also labelled `copilot-closer-look`). This is the signal to merge; no maintainer approval is needed. If it finds more than that, fix it and push: Copilot reviews every push. With no readable review from Copilot, nothing is merged.
 6. No maintainer has requested changes. A maintainer review is optional, but its "changes requested" blocks the merge, and its grade is used when several attempts compete.
 
+A pull request that fits rules 1 to 3 gets the `fast-lane` label within about 15 minutes of being opened. It means no person has to merge it: the robot does, once the checks and Copilot's review pass.
+
 ### Best of several
 
-More than one pull request may attempt the same thing: the same entry, or the same demo or translation of an entry. That is welcome. Attempts are **collected for 24 hours** after the first one is opened, and the bot says so on each. Then, among the attempts that passed Copilot's review, the one with the **highest grade in a maintainer review** is merged; without a maintainer grade, the one Copilot left the **fewest notes** on; on a tie, the earliest. The others get a `not-selected` label and a note. They are not closed, and nothing is held against their authors.
+More than one pull request may attempt the same thing: the same entry, or the same demo or translation of an entry. That is welcome. Attempts are **collected for 15 minutes** after the first one is opened, and the bot says so on each. Then, among the attempts that passed Copilot's review, the one with the **highest grade in a maintainer review** is merged; without a maintainer grade, the one Copilot left the **fewest notes** on; on a tie, the earliest. The others get a `not-selected` label and a note. They are not closed, and nothing is held against their authors.
 
 So a pull request for an entry waits at least a day. A demo or a translation that nobody else attempts waits the same day and then merges alone. Maintainers' own pull requests don't wait and don't compete.
 
