@@ -16,6 +16,7 @@ import YAML from 'yaml';
 import { LANGS } from './lib/rules.mjs';
 import { ROOT, listSlugs } from './lib/entries.mjs';
 import { client } from './lib/github.mjs';
+import { POINTS, POINTS_LABELS, pointsLabel } from './lib/points.mjs';
 
 const CAPS = { wanted: 30, demo: 15, translation: 15 };
 const MAX_NEW_PER_RUN = 12;
@@ -54,6 +55,7 @@ const LABELS = {
   'copilot-missing': 'ededed',
   'not-selected': 'cfd3d7',
   stale: 'ededed',
+  ...Object.fromEntries(Object.keys(POINTS_LABELS).map((name) => [name, 'f9c513'])),
 };
 
 // ---------------------------------------------------------------------------
@@ -73,7 +75,7 @@ for (const w of wanted) {
     key: `wanted;${w.slug}`,
     done: has(w.slug, 'index.md'),
     title: `Write an entry: ${w.term}`,
-    labels: ['good first issue', 'help wanted', 'entry'],
+    labels: ['good first issue', 'help wanted', 'entry', pointsLabel(POINTS.entry)],
     body: `Encyclopedia Automatica needs an entry on **${w.term}**.
 
 **What to do**
@@ -93,7 +95,7 @@ for (const slug of slugs) {
     key: `demo;${slug}`,
     done: has(slug, 'demo.js'),
     title: `Build an interactive demo: ${titleCase(slug)}`,
-    labels: ['good first issue', 'help wanted', 'demo'],
+    labels: ['good first issue', 'help wanted', 'demo', pointsLabel(POINTS.demo)],
     body: `The entry [\`entries/${slug}/\`](${BLOB}/entries/${slug}/index.md) has no interactive demo yet.
 
 **What to do**
@@ -110,7 +112,7 @@ Demos run in a sandbox with no network, no imports and no storage. See the [demo
       key: `translation;${slug};${lang}`,
       done: has(slug, `index.${lang}.md`),
       title: `Translate ${titleCase(slug)} into ${name}`,
-      labels: ['good first issue', 'help wanted', 'translation'],
+      labels: ['good first issue', 'help wanted', 'translation', pointsLabel(POINTS.translation)],
       body: `Translate [\`entries/${slug}/index.md\`](${BLOB}/entries/${slug}/index.md) into ${name}.
 
 **What to do**
@@ -142,7 +144,7 @@ if (DRY) {
 // Labels
 const existingLabels = new Set((await gh.paginate('/repos/{repo}/labels')).map((l) => l.name));
 for (const [name, color] of Object.entries(LABELS)) {
-  if (!existingLabels.has(name)) await gh.request('POST', '/repos/{repo}/labels', { name, color });
+  if (!existingLabels.has(name)) await gh.request('POST', '/repos/{repo}/labels', { name, color, ...(POINTS_LABELS[name] ? { description: POINTS_LABELS[name] } : {}) });
 }
 
 // Existing bot issues (only trust markers in issues the bot itself opened)
@@ -165,6 +167,24 @@ for (const t of tasks) {
     issue.state = 'closed';
     closed++;
   }
+}
+
+// Open issues advertise what they are worth on the leaderboard. Issues opened before the
+// points labels existed get theirs here.
+let relabelled = 0;
+for (const t of tasks) {
+  const issue = byKey.get(t.key);
+  if (!issue || issue.state !== 'open') continue;
+  const want = t.labels.filter((l) => POINTS_LABELS[l]);
+  const have = new Set((issue.labels || []).map((l) => l.name));
+  const missing = want.filter((l) => !have.has(l));
+  if (!missing.length) continue;
+  const res = await gh.request('POST', `/repos/{repo}/issues/${issue.number}/labels`, { labels: missing });
+  if (!res.ok) {
+    console.log(`Could not label #${issue.number}: ${res.status}`); // the next run tries again
+    continue;
+  }
+  relabelled++;
 }
 
 // Open new issues up to the caps. A task gets at most one issue, ever, so closing an issue
@@ -190,4 +210,4 @@ for (const kind of Object.keys(CAPS)) {
     room--;
   }
 }
-console.log(`Closed ${closed} finished issues, opened ${created} new ones.`);
+console.log(`Closed ${closed} finished issues, opened ${created} new ones, added points labels to ${relabelled}.`);
