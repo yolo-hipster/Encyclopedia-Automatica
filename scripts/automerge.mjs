@@ -39,7 +39,7 @@
 // for one bug are collected like attempts at an entry; the earliest approved one is merged.
 //
 // Inputs (environment): GITHUB_TOKEN, GITHUB_REPOSITORY, SITE_URL (optional), MAX_MERGES (optional),
-// COLLECT_HOURS (optional, default 24), COPILOT_GRACE_MINUTES (optional, default 15),
+// COLLECT_HOURS (optional, may be a fraction; default 0.25, i.e. 15 minutes), COPILOT_GRACE_MINUTES (optional, default 15),
 // AUTOMERGE_NOW (tests)
 //
 // Waiting for Copilot: its review shows up as a check run on the commit, and nothing is

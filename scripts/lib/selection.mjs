@@ -3,7 +3,7 @@
 
 import { RUBRICS, parseSelfReview, requiredReviews } from './selfreview.mjs';
 
-export const COLLECT_HOURS = 24; // attempts are collected this long after the first one was opened
+export const COLLECT_HOURS = 0.25; // attempts are collected this long (15 minutes) after the first one was opened
 
 /**
  * What a content pull request adds, as a key: pull requests with the same key compete.

@@ -85,7 +85,7 @@ for (const w of wanted) {
 4. Before opening the pull request, check your own work: the [\`grade-article\`](${BLOB}/.agents/skills/grade-article/SKILL.md) skill (and [\`grade-demo\`](${BLOB}/.agents/skills/grade-demo/SKILL.md) for a demo) tells you what a reviewer will look for. Fix what it finds. You don't need to paste the report.
 5. Open a pull request that only adds files to \`entries/${w.slug}/\`.
 
-If the checks pass and Copilot's automatic review passes it, the pull request is merged automatically after the 24-hour collection window. See [CONTRIBUTING.md](${BLOB}/CONTRIBUTING.md) for the rules.`,
+If the checks pass and Copilot's automatic review passes it, the pull request is merged automatically, usually within the hour: attempts at the same entry are collected for 15 minutes after the first one is opened, then the best one is merged. See [CONTRIBUTING.md](${BLOB}/CONTRIBUTING.md) for the rules.`,
   });
 }
 for (const slug of slugs) {

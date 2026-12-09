@@ -29,6 +29,7 @@ test('collecting ends a fixed time after the first attempt', () => {
   const c = [{ created: '2026-12-08T10:00:00Z' }, { created: '2026-12-08T06:00:00Z' }];
   assert.equal(windowEnd(c, 24).toISOString(), '2026-12-09T06:00:00.000Z');
   assert.equal(windowEnd(c, 0).toISOString(), '2026-12-08T06:00:00.000Z');
+  assert.equal(windowEnd(c).toISOString(), '2026-12-08T06:15:00.000Z', 'the default is 15 minutes');
 });
 
 test('the best approved attempt wins; the earliest on a tie', () => {
