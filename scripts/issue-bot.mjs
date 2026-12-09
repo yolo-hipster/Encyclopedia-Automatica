@@ -52,6 +52,7 @@ const LABELS = {
   'copilot-approved': '0e8a16',
   'copilot-changes': 'fbca04',
   'copilot-missing': 'ededed',
+  'copilot-closer-look': 'c5def5',
   'not-selected': 'cfd3d7',
   stale: 'ededed',
   ...Object.fromEntries(Object.keys(POINTS_LABELS).map((name) => [name, 'f9c513'])),

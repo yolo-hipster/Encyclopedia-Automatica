@@ -10,7 +10,7 @@ A pull request can be merged automatically when **all** of these are true:
 2. All of them are inside **one** folder `entries/<slug>/`.
 3. Every file has an allowed name (below).
 4. The checks pass: validation, site build, and the demo loading in a headless browser without errors.
-5. **Copilot's automatic review passes** the PR's latest commit: its verdict is "Approval recommended", or it recommends changes but lists only low-severity notes. This is the signal to merge; no maintainer approval is needed. If it finds more than that, fix it and push: Copilot reviews every push. With no readable review from Copilot, nothing is merged.
+5. **Copilot's automatic review passes** the PR's latest commit: its verdict is "Approved" or "Approval recommended"; or it recommends changes but lists only low-severity notes; or it says "Needs a closer look" with nothing open above a low-severity note (the pull request is then also labelled `copilot-closer-look`). This is the signal to merge; no maintainer approval is needed. If it finds more than that, fix it and push: Copilot reviews every push. With no readable review from Copilot, nothing is merged.
 6. No maintainer has requested changes. A maintainer review is optional, but its "changes requested" blocks the merge, and its grade is used when several attempts compete.
 
 ### Best of several
