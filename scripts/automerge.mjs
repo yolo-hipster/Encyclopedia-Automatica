@@ -263,6 +263,10 @@ async function assess(pr) {
   }
   for (const stale of ['copilot-changes', 'copilot-missing']) if (labels.has(stale)) await removeLabel(n, stale);
   if (!labels.has('copilot-approved')) await addLabel(n, 'copilot-approved');
+  // Passed on "Needs a closer look" with nothing open: merged all the same, and labelled so
+  // these can be counted and sampled by a person afterwards.
+  if (copilot.closerLook && !labels.has('copilot-closer-look')) await addLabel(n, 'copilot-closer-look');
+  if (!copilot.closerLook && labels.has('copilot-closer-look')) await removeLabel(n, 'copilot-closer-look');
   candidate.approved = !says.changesRequested; // a maintainer can still say no
   candidate.score = says.approved ? reviewScore(says.body, filenames) : null;
   candidate.issues = copilot.issues || 0;
