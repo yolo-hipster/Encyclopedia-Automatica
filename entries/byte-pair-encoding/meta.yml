@@ -1,5 +1,5 @@
 title: Byte-Pair Encoding
-summary: A method that builds a vocabulary of word pieces by repeatedly merging the pair of symbols that occurs most often, so any word can be written with a fixed set of units.
+summary: A method that builds a vocabulary of word pieces by repeatedly merging the pair of symbols that occurs most often, so any word made of known characters can be written with a fixed set of units.
 hook: "**byte-pair encoding**, which splits text into pieces for language models, began in 1994 as a file-compression routine published in a magazine for C programmers"
 kind: algorithm
 infobox:

@@ -7,11 +7,11 @@ Training needs a body of text and one number: how many merges to perform.
 1. Split every word into its characters, and add a marker for the end of the word.
 2. Count every pair of neighbouring symbols across the whole text.
 3. Replace the most frequent pair, everywhere it occurs, with one new symbol made of the two.
-4. Repeat from step 2 until the chosen number of merges is reached.
+4. Repeat from step 2 until the chosen number of merges is reached, or until no pair is left to merge.
 
-Pairs are never formed across the boundary between two words. The result is an ordered list of merges. The final vocabulary is the starting characters plus one new symbol per merge, so its size is known in advance. That matters for [tokenization](entry:tokenization) in neural networks, which keep one learned [embedding](entry:embedding) per vocabulary item.
+Pairs are never formed across the boundary between two words. The result is an ordered list of merges. The final vocabulary is the starting characters plus one new symbol per merge performed, so its largest possible size is known in advance. That matters for [tokenization](entry:tokenization) in neural networks, which keep one learned [embedding](entry:embedding) per vocabulary item.
 
-To split new text, each word is broken into characters and the merges are replayed in the order they were learned. This works for words that never appeared in training.
+To split new text, each word is broken into characters, the same end-of-word marker is added, and the merges are replayed in the order they were learned. This works for words that never appeared in training.
 
 ## A worked example
 
