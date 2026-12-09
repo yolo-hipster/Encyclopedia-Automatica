@@ -517,6 +517,24 @@ const ci = (completed_at) => ({ name: 'check', app: { slug: 'github-actions' }, 
 const copilot = (status, conclusion = null) => ({ name: 'copilot-pull-request-reviewer', app: { slug: 'github-actions' }, status, conclusion });
 const one = (checks) => ({ prs: [pr(1)], files: { 1: [added('entries/x/index.md'), added('entries/x/meta.yml')] }, checks: { [sha(1)]: checks }, env: { AUTOMERGE_NOW: '2026-12-08T12:00:00Z' } });
 
+test('a content PR Copilot wants "a closer look" at, with nothing open, merges and is labelled for sampling', async () => {
+  const closer = { ...copilotOk(sha(1)), body: '<!-- ccr-overview-v2 -->\n\n### 🔵 Needs a closer look\n\nThe external citations could not be opened.\n\n**No open issues** 🎉' };
+  const w = { prs: [pr(1)], files: { 1: [added('entries/x/index.md')] }, checks: { [sha(1)]: green }, reviews: { 1: [closer] } };
+  const { calls } = await run(w);
+  assert.deepEqual(merges(calls), ['/repos/o/r/pulls/1/merge']);
+  assert.deepEqual(labelled(calls, 1), ['copilot-approved', 'copilot-closer-look']);
+});
+
+test('the closer-look label comes off when a later review blocks or cannot be read', async () => {
+  const labels = [{ name: 'copilot-approved' }, { name: 'copilot-closer-look' }];
+  const w = (review) => ({ prs: [pr(1, { labels })], files: { 1: [added('entries/x/index.md')] }, checks: { [sha(1)]: green }, reviews: { 1: [review] } });
+  for (const review of [copilotChanges(sha(1), 'High'), { ...copilotOk(sha(1)), body: 'Copilot was unable to review this pull request.' }]) {
+    const { calls } = await run(w(review));
+    assert.deepEqual(merges(calls), []);
+    assert.ok(calls.some((c) => c.method === 'DELETE' && c.path.endsWith('/labels/copilot-closer-look')));
+  }
+});
+
 test("nothing merges while Copilot's review of the commit is still running", async () => {
   for (const status of ['queued', 'in_progress']) {
     const r = await run(one([ci('2026-12-08T10:00:00Z'), copilot(status)]));
