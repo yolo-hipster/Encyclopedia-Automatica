@@ -179,7 +179,11 @@ for (const t of tasks) {
   const have = new Set((issue.labels || []).map((l) => l.name));
   const missing = want.filter((l) => !have.has(l));
   if (!missing.length) continue;
-  await gh.request('POST', `/repos/{repo}/issues/${issue.number}/labels`, { labels: missing });
+  const res = await gh.request('POST', `/repos/{repo}/issues/${issue.number}/labels`, { labels: missing });
+  if (!res.ok) {
+    console.log(`Could not label #${issue.number}: ${res.status}`); // the next run tries again
+    continue;
+  }
   relabelled++;
 }
 
