@@ -361,7 +361,9 @@ async function sweep() {
               `🤖 Thanks! The checks pass. ${c.bug ? `Fixes for #${c.bug}` : 'Attempts at this'} are collected until **${fmt(end)}**; then the best one that passed review is merged. Several pull requests for the same thing are welcome here, so yours may have company.`,
             );
           }
-          count('collecting');
+          // Only an attempt the window's end can release counts as collecting (the run stays
+          // for those); one that also needs an approval is waiting on a person.
+          count(c.approved ? 'collecting' : 'awaiting-approval');
         }
         continue;
       }

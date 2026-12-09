@@ -622,3 +622,11 @@ test('the run does not stay when nothing is about to change, and gives up at its
   r = await run({ prs: [pr(1)], files: { 1: [added('entries/x/index.md')] }, checks: { [sha(1)]: () => [ciDone(), copilot('in_progress')] } });
   assert.equal(sweeps(r.calls), 1);
 });
+
+test('the run does not stay for an attempt that is in its window but blocked by a change request', async () => {
+  const blocked = [copilotOk(sha(1)), review('CHANGES_REQUESTED', sha(1))];
+  const r = await run({ prs: [pr(1, { created_at: new Date().toISOString() })], files: { 1: [added('entries/x/index.md')] }, checks: { [sha(1)]: green }, reviews: { 1: blocked }, env: { COLLECT_HOURS: '1', LINGER_MINUTES: '1', LINGER_SECONDS: '1' } });
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(sweeps(r.calls), 1);
+  assert.deepEqual(merges(r.calls), []);
+});
