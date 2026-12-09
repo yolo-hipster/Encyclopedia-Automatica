@@ -1,7 +1,9 @@
-# Merges content-lane pull requests whose CI passed and that a maintainer approved.
+# Merges content-lane pull requests whose CI passed and that Copilot's review passed.
 #
 # Each run sweeps every open PR, so a run that GitHub cancels during a burst loses
-# nothing; the schedule is a safety net for any merge that was missed.
+# nothing. A run started by CI stays for up to 20 minutes while a PR is waiting on Copilot's
+# review or on a collection window, because nothing else wakes it when those end. The
+# schedule is only a safety net: GitHub runs it far less often than every 15 minutes.
 #
 # Security notes:
 # - workflow_run and schedule always use this file and the scripts as they are on main.
@@ -31,7 +33,7 @@ jobs:
   merge:
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30 # the script may stay up to LINGER_MINUTES (20) waiting for Copilot or a collection window
     permissions:
       contents: write
       pull-requests: write
@@ -55,3 +57,4 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
           COLLECT_HOURS: ${{ vars.COLLECT_HOURS }}
           COPILOT_GRACE_MINUTES: ${{ vars.COPILOT_GRACE_MINUTES }}
+          LINGER_MINUTES: ${{ vars.LINGER_MINUTES }}

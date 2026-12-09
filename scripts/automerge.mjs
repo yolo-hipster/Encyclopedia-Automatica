@@ -42,6 +42,7 @@
 //
 // Inputs (environment): GITHUB_TOKEN, GITHUB_REPOSITORY, SITE_URL (optional), MAX_MERGES (optional),
 // COLLECT_HOURS (optional, may be a fraction; default 0.25, i.e. 15 minutes), COPILOT_GRACE_MINUTES (optional, default 15),
+// LINGER_MINUTES (optional, default 20; 0 disables), LINGER_SECONDS (optional, default 60),
 // AUTOMERGE_NOW (tests)
 //
 // Waiting for Copilot: its review shows up as a check run on the commit, and nothing is
@@ -65,6 +66,10 @@ const SKIP_LABELS = new Set(['no-automerge', 'needs-review', 'not-selected']);
 const HOURS = process.env.COLLECT_HOURS === undefined || process.env.COLLECT_HOURS === '' ? COLLECT_HOURS : Number(process.env.COLLECT_HOURS);
 const now = () => new Date(process.env.AUTOMERGE_NOW || Date.now());
 const COPILOT_CHECK = 'copilot-pull-request-reviewer';
+const envNumber = (name, fallback) => (process.env[name] === undefined || process.env[name] === '' ? fallback : Number(process.env[name]));
+const LINGER_MINUTES = envNumber('LINGER_MINUTES', 20); // 0: look once and leave
+const LINGER_SECONDS = Math.max(1, envNumber('LINGER_SECONDS', 60));
+const LINGER_FOR = ['awaiting-copilot', 'collecting']; // waits that end by themselves within minutes
 const COPILOT_GRACE_MINUTES = process.env.COPILOT_GRACE_MINUTES === undefined || process.env.COPILOT_GRACE_MINUTES === '' ? 15 : Number(process.env.COPILOT_GRACE_MINUTES);
 const fmt = (d) => d.toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
 const log = (...a) => console.log(...a);
@@ -245,6 +250,7 @@ async function assess(pr) {
   const copilot = copilotVerdict(reviews, pr.head.sha);
   if (copilot.state !== 'pass') {
     if (labels.has('copilot-approved')) await removeLabel(n, 'copilot-approved');
+    if (labels.has('copilot-closer-look')) await removeLabel(n, 'copilot-closer-look'); // it only marks a pass
     if (copilot.state === 'changes') {
       if (labels.has('copilot-missing')) await removeLabel(n, 'copilot-missing');
       if (!labels.has('copilot-changes')) {
@@ -307,91 +313,111 @@ async function merge(c, rivals = 0) {
   return 'merged';
 }
 
-// Oldest first, so a burst is assessed, and ties are broken, in the order it arrived.
-const open = await gh.paginate('/repos/{repo}/pulls?state=open&sort=created&direction=asc', 1000);
-const tally = {};
-const count = (result) => (tally[result] = (tally[result] || 0) + 1);
-let merged = 0;
+let merged = 0; // across every sweep of this run
 const full = () => merged >= MAX_MERGES;
-const groups = new Map(); // what is being added -> outside candidates
 
-for (const pr of open) {
-  if (full()) break;
-  let result;
-  try {
-    result = await assess(pr);
-    if (result.candidate) {
-      const c = result.candidate;
-      if (!c.maintainer) {
-        const key = groupKey(c.slug, c.filenames, c.bug);
-        groups.set(key, [...(groups.get(key) || []), c]);
+/** Look at every open pull request once and merge what can be merged. Returns the tally. */
+async function sweep() {
+  // Oldest first, so a burst is assessed, and ties are broken, in the order it arrived.
+  const open = await gh.paginate('/repos/{repo}/pulls?state=open&sort=created&direction=asc', 1000);
+  const tally = {};
+  const count = (result) => (tally[result] = (tally[result] || 0) + 1);
+  const before = merged;
+  const groups = new Map(); // what is being added -> outside candidates
+
+  for (const pr of open) {
+    if (full()) break;
+    let result;
+    try {
+      result = await assess(pr);
+      if (result.candidate) {
+        const c = result.candidate;
+        if (!c.maintainer) {
+          const key = groupKey(c.slug, c.filenames, c.bug);
+          groups.set(key, [...(groups.get(key) || []), c]);
+          continue;
+        }
+        // A maintainer's own pull request doesn't wait and doesn't compete.
+        result = await merge(c);
+      }
+    } catch (e) {
+      result = 'failed';
+      log(`#${pr.number}: ${e.message}`);
+    }
+    count(result);
+    if (result === 'merged') merged++;
+  }
+
+  for (const candidates of groups.values()) {
+    try {
+      const end = windowEnd(candidates, HOURS);
+      if (now() < end) {
+        // Still collecting attempts. Tell each author once.
+        for (const c of candidates) {
+          if (!c.labels.has('collecting')) {
+            await addLabel(c.n, 'collecting');
+            await comment(
+              c.n,
+              `🤖 Thanks! The checks pass. ${c.bug ? `Fixes for #${c.bug}` : 'Attempts at this'} are collected until **${fmt(end)}**; then the best one that passed review is merged. Several pull requests for the same thing are welcome here, so yours may have company.`,
+            );
+          }
+          // Only an attempt the window's end can release counts as collecting (the run stays
+          // for those); one that also needs an approval is waiting on a person.
+          count(c.approved ? 'collecting' : 'awaiting-approval');
+        }
         continue;
       }
-      // A maintainer's own pull request doesn't wait and doesn't compete.
-      result = await merge(c);
-    }
-  } catch (e) {
-    result = 'failed';
-    log(`#${pr.number}: ${e.message}`);
-  }
-  count(result);
-  if (result === 'merged') merged++;
-}
-
-for (const candidates of groups.values()) {
-  try {
-    const end = windowEnd(candidates, HOURS);
-    if (now() < end) {
-      // Still collecting attempts. Tell each author once.
-      for (const c of candidates) {
-        if (!c.labels.has('collecting')) {
-          await addLabel(c.n, 'collecting');
-          await comment(
-            c.n,
-            `🤖 Thanks! The checks pass. ${c.bug ? `Fixes for #${c.bug}` : 'Attempts at this'} are collected until **${fmt(end)}**; then the best one that passed review is merged. Several pull requests for the same thing are welcome here, so yours may have company.`,
-          );
-        }
-        count('collecting');
+      const winner = pickWinner(candidates);
+      if (!winner || full()) {
+        for (const c of candidates) count(winner ? 'waiting' : 'awaiting-approval');
+        continue;
       }
-      continue;
+      const result = await merge(winner, candidates.length - 1);
+      count(result);
+      if (result !== 'merged') {
+        for (const c of candidates) if (c !== winner) count('waiting');
+        continue;
+      }
+      merged++;
+      for (const c of candidates) {
+        if (c === winner) continue;
+        await addLabel(c.n, 'not-selected');
+        if (c.labels.has('collecting')) await removeLabel(c.n, 'collecting');
+        await comment(
+          c.n,
+          `🤖 Thank you for this. ${candidates.length} pull requests attempted the same thing, and #${winner.n} was merged${winner.score !== null ? ' on its review grade' : winner.bug ? '' : ", having the fewest notes from Copilot's review or being the earliest"}. ` +
+            `This one stays open and won't be merged as it is. If it has something the merged version lacks (a demo, a translation, a correction), a new pull request with just that is welcome; otherwise, closing it yourself is appreciated.`,
+        );
+        count('not-selected');
+      }
+    } catch (e) {
+      count('failed');
+      log(`group of #${candidates.map((c) => c.n).join(', #')}: ${e.message}`);
     }
-    const winner = pickWinner(candidates);
-    if (!winner || full()) {
-      for (const c of candidates) count(winner ? 'waiting' : 'awaiting-approval');
-      continue;
-    }
-    const result = await merge(winner, candidates.length - 1);
-    count(result);
-    if (result !== 'merged') {
-      for (const c of candidates) if (c !== winner) count('waiting');
-      continue;
-    }
-    merged++;
-    for (const c of candidates) {
-      if (c === winner) continue;
-      await addLabel(c.n, 'not-selected');
-      if (c.labels.has('collecting')) await removeLabel(c.n, 'collecting');
-      await comment(
-        c.n,
-        `🤖 Thank you for this. ${candidates.length} pull requests attempted the same thing, and #${winner.n} was merged${winner.score !== null ? ' on its review grade' : winner.bug ? '' : ", having the fewest notes from Copilot's review or being the earliest"}. ` +
-          `This one stays open and won't be merged as it is. If it has something the merged version lacks (a demo, a translation, a correction), a new pull request with just that is welcome; otherwise, closing it yourself is appreciated.`,
-      );
-      count('not-selected');
-    }
-  } catch (e) {
-    count('failed');
-    log(`group of #${candidates.map((c) => c.n).join(', #')}: ${e.message}`);
   }
-}
-if (full()) log(`Reached ${MAX_MERGES} merges in this run; the next run continues.`);
-log(`Open PRs: ${open.length}. ${JSON.stringify(tally)}`);
+  if (full()) log(`Reached ${MAX_MERGES} merges in this run; the next run continues.`);
+  log(`Open PRs: ${open.length}. ${JSON.stringify(tally)}`);
 
-// Merges made with GITHUB_TOKEN don't trigger push workflows, so start the deploy and issue bot.
-if (merged) {
-  const ref = open[0]?.base.repo.default_branch || 'main';
-  for (const wf of ['deploy.yml', 'issues.yml']) {
-    const res = await gh.request('POST', `/repos/{repo}/actions/workflows/${wf}/dispatches`, { ref });
-    log(`dispatch ${wf}: ${res.status}`);
+  // Merges made with GITHUB_TOKEN don't trigger push workflows, so start the deploy and issue bot.
+  if (merged > before) {
+    const ref = open[0]?.base.repo.default_branch || 'main';
+    for (const wf of ['deploy.yml', 'issues.yml']) {
+      const res = await gh.request('POST', `/repos/{repo}/actions/workflows/${wf}/dispatches`, { ref });
+      log(`dispatch ${wf}: ${res.status}`);
+    }
   }
+  if (tally.failed) process.exitCode = 1;
+  return tally;
 }
-if (tally.failed) process.exitCode = 1;
+
+// Staying awake. Nothing wakes this job when Copilot finishes its review or when a collection
+// window ends: it is started by CI finishing, and GitHub runs the schedule far less often than
+// it is written. So while a pull request is waiting on one of those two things, which both end
+// within minutes, the run stays and looks again every LINGER_SECONDS, for up to LINGER_MINUTES.
+const pending = (tally) => LINGER_FOR.some((state) => tally[state]);
+const deadline = Date.now() + LINGER_MINUTES * 60000;
+for (;;) {
+  const tally = await sweep();
+  if (!pending(tally) || full() || Date.now() + LINGER_SECONDS * 1000 > deadline) break;
+  await new Promise((resolve) => setTimeout(resolve, LINGER_SECONDS * 1000));
+}

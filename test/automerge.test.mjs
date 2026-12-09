@@ -25,6 +25,7 @@ const labelled = (calls, n) => labelledAll(calls, n).filter((l) => l !== 'fast-l
  */
 async function run({ prs, files = {}, checks = {}, reviews = {}, issues = {}, env = {} }) {
   const calls = [];
+  const mergedNumbers = new Set();
   const server = createServer((req, res) => {
     let body = '';
     req.on('data', (c) => (body += c));
@@ -34,7 +35,7 @@ async function run({ prs, files = {}, checks = {}, reviews = {}, issues = {}, en
       calls.push({ method: req.method, path: p, body: body ? JSON.parse(body) : null });
       const json = (code, data) => res.writeHead(code, { 'Content-Type': 'application/json' }).end(JSON.stringify(data));
       let m;
-      if (req.method === 'GET' && p === '/repos/o/r/pulls') return json(200, prs);
+      if (req.method === 'GET' && p === '/repos/o/r/pulls') return json(200, prs.filter((x) => !mergedNumbers.has(x.number)));
       if (req.method === 'GET' && (m = /\/pulls\/(\d+)\/files$/.exec(p))) return json(200, files[m[1]] || []);
       if (req.method === 'GET' && (m = /\/pulls\/(\d+)\/reviews$/.exec(p))) return json(200, reviews[m[1]] || [approval(sha(Number(m[1]))), copilotOk(sha(Number(m[1])))]);
       if (req.method === 'GET' && (m = /\/pulls\/(\d+)$/.exec(p))) return json(200, prs.find((x) => x.number === Number(m[1])));
@@ -44,11 +45,17 @@ async function run({ prs, files = {}, checks = {}, reviews = {}, issues = {}, en
         const wanted = url.searchParams.get('check_name');
         const size = Number(url.searchParams.get('per_page') || 30);
         const page = Number(url.searchParams.get('page') || 1);
-        const all = (checks[m[1]] || []).filter((r) => !wanted || (r.name || 'check') === wanted);
+        // A function gives the check runs as of the nth sweep (1 for the first), for tests where they change.
+        const sweepNo = calls.filter((c) => c.method === 'GET' && c.path === '/repos/o/r/pulls').length;
+        const runs = typeof checks[m[1]] === 'function' ? checks[m[1]](sweepNo) : checks[m[1]];
+        const all = (runs || []).filter((r) => !wanted || (r.name || 'check') === wanted);
         return json(200, { total_count: all.length, check_runs: all.slice((page - 1) * size, page * size) });
       }
       if (req.method === 'GET' && (m = /\/issues\/(\d+)$/.exec(p))) return issues[m[1]] ? json(200, issues[m[1]]) : json(404, {});
-      if (req.method === 'PUT' && /\/merge$/.test(p)) return json(200, { sha: 'merged' });
+      if (req.method === 'PUT' && (m = /\/pulls\/(\d+)\/merge$/.exec(p))) {
+        mergedNumbers.add(Number(m[1])); // a merged pull request is no longer open on the next sweep
+        return json(200, { sha: 'merged' });
+      }
       return json(201, {});
     });
   });
@@ -57,7 +64,7 @@ async function run({ prs, files = {}, checks = {}, reviews = {}, issues = {}, en
     execFile(
       'node',
       ['scripts/automerge.mjs'],
-      { env: { PATH: process.env.PATH, GITHUB_TOKEN: 't', GITHUB_REPOSITORY: 'o/r', GITHUB_API_URL: `http://127.0.0.1:${server.address().port}`, COLLECT_HOURS: '24', ...env } },
+      { env: { PATH: process.env.PATH, GITHUB_TOKEN: 't', GITHUB_REPOSITORY: 'o/r', GITHUB_API_URL: `http://127.0.0.1:${server.address().port}`, COLLECT_HOURS: '24', LINGER_MINUTES: '0', ...env } },
       (err, stdout, stderr) => resolve({ code: err?.code || 0, stdout, stderr }),
     ),
   );
@@ -518,6 +525,16 @@ test('a content PR Copilot wants "a closer look" at, with nothing open, merges a
   assert.deepEqual(labelled(calls, 1), ['copilot-approved', 'copilot-closer-look']);
 });
 
+test('the closer-look label comes off when a later review blocks or cannot be read', async () => {
+  const labels = [{ name: 'copilot-approved' }, { name: 'copilot-closer-look' }];
+  const w = (review) => ({ prs: [pr(1, { labels })], files: { 1: [added('entries/x/index.md')] }, checks: { [sha(1)]: green }, reviews: { 1: [review] } });
+  for (const review of [copilotChanges(sha(1), 'High'), { ...copilotOk(sha(1)), body: 'Copilot was unable to review this pull request.' }]) {
+    const { calls } = await run(w(review));
+    assert.deepEqual(merges(calls), []);
+    assert.ok(calls.some((c) => c.method === 'DELETE' && c.path.endsWith('/labels/copilot-closer-look')));
+  }
+});
+
 test("nothing merges while Copilot's review of the commit is still running", async () => {
   for (const status of ['queued', 'in_progress']) {
     const r = await run(one([ci('2026-12-08T10:00:00Z'), copilot(status)]));
@@ -557,4 +574,59 @@ test("a running Copilot check is found however many other checks the commit has"
   assert.deepEqual(merges(r.calls), []);
   // The fake pages its answers like GitHub does: a list of every check, 100 at a time, would
   // not include Copilot's here, so this fails if the lookup stops asking by name.
+});
+
+// ---------------------------------------------------------------------------
+// Staying awake: nothing else wakes the bot when Copilot finishes or a window ends.
+
+const sweeps = (calls) => calls.filter((c) => c.method === 'GET' && c.path === '/repos/o/r/pulls').length;
+const ciDone = () => ({ name: 'check', app: { slug: 'github-actions' }, status: 'completed', conclusion: 'success', completed_at: new Date().toISOString() });
+
+test('the run stays while Copilot is still reviewing, and merges when it finishes', async () => {
+  const w = {
+    prs: [pr(1, { author_association: 'OWNER' })],
+    files: { 1: [added('entries/x/index.md')] },
+    checks: { [sha(1)]: (n) => [ciDone(), copilot(n < 3 ? 'in_progress' : 'completed', n < 3 ? null : 'success')] },
+    env: { LINGER_MINUTES: '1', LINGER_SECONDS: '1' },
+  };
+  const r = await run(w);
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(sweeps(r.calls), 3, 'two sweeps find Copilot busy, the third merges, and then it leaves');
+  assert.deepEqual(merges(r.calls), ['/repos/o/r/pulls/1/merge']);
+});
+
+test('the run stays until a collection window ends, then merges the outside attempt', async () => {
+  const w = {
+    prs: [pr(1, { created_at: new Date().toISOString() })],
+    files: { 1: [added('entries/x/index.md')] },
+    checks: { [sha(1)]: green },
+    env: { COLLECT_HOURS: String(3 / 3600), LINGER_MINUTES: '1', LINGER_SECONDS: '1' },
+  };
+  const r = await run(w);
+  assert.equal(r.code, 0, r.stderr);
+  assert.ok(sweeps(r.calls) >= 2, 'it looked again');
+  assert.deepEqual(merges(r.calls), ['/repos/o/r/pulls/1/merge']);
+});
+
+test('the run does not stay when nothing is about to change, and gives up at its limit', async () => {
+  // Waiting on CI or on a person: one look.
+  const pendingCi = [{ name: 'check', status: 'in_progress', conclusion: null, app: { slug: 'github-actions' } }];
+  let r = await run({ prs: [pr(1), pr(2)], files: { 1: [added('entries/x/index.md')], 2: [added('scripts/x.mjs')] }, checks: { [sha(1)]: pendingCi, [sha(2)]: green }, env: { LINGER_MINUTES: '1', LINGER_SECONDS: '1' } });
+  assert.equal(sweeps(r.calls), 1);
+  // Copilot never finishes: it stops at the limit and merges nothing.
+  r = await run({ prs: [pr(1)], files: { 1: [added('entries/x/index.md')] }, checks: { [sha(1)]: () => [ciDone(), copilot('in_progress')] }, env: { LINGER_MINUTES: String(3 / 60), LINGER_SECONDS: '1' } });
+  assert.equal(r.code, 0, r.stderr);
+  assert.ok(sweeps(r.calls) >= 2 && sweeps(r.calls) <= 4, `sweeps: ${sweeps(r.calls)}`);
+  assert.deepEqual(merges(r.calls), []);
+  // LINGER_MINUTES=0 is the old behaviour.
+  r = await run({ prs: [pr(1)], files: { 1: [added('entries/x/index.md')] }, checks: { [sha(1)]: () => [ciDone(), copilot('in_progress')] } });
+  assert.equal(sweeps(r.calls), 1);
+});
+
+test('the run does not stay for an attempt that is in its window but blocked by a change request', async () => {
+  const blocked = [copilotOk(sha(1)), review('CHANGES_REQUESTED', sha(1))];
+  const r = await run({ prs: [pr(1, { created_at: new Date().toISOString() })], files: { 1: [added('entries/x/index.md')] }, checks: { [sha(1)]: green }, reviews: { 1: blocked }, env: { COLLECT_HOURS: '1', LINGER_MINUTES: '1', LINGER_SECONDS: '1' } });
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(sweeps(r.calls), 1);
+  assert.deepEqual(merges(r.calls), []);
 });
