@@ -57,7 +57,7 @@ async function run({ prs, files = {}, checks = {}, reviews = {}, issues = {}, en
     execFile(
       'node',
       ['scripts/automerge.mjs'],
-      { env: { PATH: process.env.PATH, GITHUB_TOKEN: 't', GITHUB_REPOSITORY: 'o/r', GITHUB_API_URL: `http://127.0.0.1:${server.address().port}`, ...env } },
+      { env: { PATH: process.env.PATH, GITHUB_TOKEN: 't', GITHUB_REPOSITORY: 'o/r', GITHUB_API_URL: `http://127.0.0.1:${server.address().port}`, COLLECT_HOURS: '24', ...env } },
       (err, stdout, stderr) => resolve({ code: err?.code || 0, stdout, stderr }),
     ),
   );
@@ -344,13 +344,22 @@ const rivals = () => ({
 });
 const told = (calls, n) => calls.filter((c) => c.method === 'POST' && c.path === `/repos/o/r/issues/${n}/comments`).map((c) => c.body.body).join('\n');
 
-test('attempts at the same entry are collected for 24 hours before anything merges', async () => {
+// The harness sets COLLECT_HOURS to 24 so these tests have a window to stand in; the default has its own test below.
+test('attempts at the same entry are collected for the window before anything merges', async () => {
   const r = await run({ ...rivals(), env: { AUTOMERGE_NOW: '2026-12-08T20:00:00Z' } });
   assert.equal(r.code, 0, r.stderr);
   assert.deepEqual(merges(r.calls), []);
   assert.deepEqual(labelled(r.calls, 1), ['copilot-approved', 'collecting']);
   assert.deepEqual(labelled(r.calls, 2), ['copilot-approved', 'collecting']);
   assert.match(told(r.calls, 2), /collected until \*\*2026-12-09 06:00 UTC\*\*/);
+});
+
+test('by default the window is 15 minutes from the first attempt', async () => {
+  let r = await run({ ...rivals(), env: { COLLECT_HOURS: '', AUTOMERGE_NOW: '2026-12-08T06:10:00Z' } });
+  assert.deepEqual(merges(r.calls), []);
+  assert.match(told(r.calls, 1), /collected until \*\*2026-12-08 06:15 UTC\*\*/);
+  r = await run({ ...rivals(), env: { COLLECT_HOURS: '', AUTOMERGE_NOW: '2026-12-08T06:16:00Z' } });
+  assert.equal(merges(r.calls).length, 1);
 });
 
 test('an attempt already told it is being collected is not told again', async () => {
