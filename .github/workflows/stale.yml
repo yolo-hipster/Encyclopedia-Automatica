@@ -1,5 +1,5 @@
-# Labels pull requests that have waited 72 hours for their author (requested changes, a
-# missing AI disclosure or self-review). It never closes anything.
+# Labels pull requests that have waited 72 hours for their author (requested changes, or a
+# fix without its source). It never closes anything.
 #
 # Security notes:
 # - schedule and workflow_dispatch always run this file and the scripts as they are on main.

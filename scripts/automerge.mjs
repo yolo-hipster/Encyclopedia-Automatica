@@ -21,8 +21,9 @@
 // a PR without it gets the `undisclosed` label and one comment, and goes on like any other.
 // The label comes off when the description has the disclosure.
 //
-// It must also carry a self-review: the grade-article and/or grade-demo report for what it
-// adds (scripts/lib/selfreview.mjs). Missing or inconsistent ones get `needs-self-review`.
+// No self-review is required. The writing skills still tell contributors to grade their work
+// and fix what the grade finds before opening a pull request, but the description doesn't
+// have to carry the report and nothing here checks for it.
 //
 // Best of several: outside pull requests that add the same thing (the same entry, or the same
 // demo or translation of an entry) are collected for COLLECT_HOURS after the first one was
@@ -34,7 +35,7 @@
 // The fix lane: a small edit to an entry's text (index.md or a translation) is also merged
 // automatically, when its description says "Closes #N" for an open issue labelled
 // `entry-bug` and `confirmed` about that entry, and gives a source for the correction. It
-// needs an approval, but no self-review. Several fixes
+// needs an approval. Several fixes
 // for one bug are collected like attempts at an entry; the earliest approved one is merged.
 //
 // Inputs (environment): GITHUB_TOKEN, GITHUB_REPOSITORY, SITE_URL (optional), MAX_MERGES (optional),
@@ -51,7 +52,6 @@ import { classifyFix, classifyPR, FIX_MAX_CHANGES } from './lib/rules.mjs';
 import { hasSourceLine, linkedIssues } from './lib/stale.mjs';
 import { client } from './lib/github.mjs';
 import { parseDisclosure, DISCLOSURE_TEMPLATE } from './lib/disclosure.mjs';
-import { checkSelfReview, RUBRICS } from './lib/selfreview.mjs';
 import { copilotVerdict } from './lib/copilot.mjs';
 import { COLLECT_HOURS, groupKey, pickWinner, reviewScore, windowEnd } from './lib/selection.mjs';
 
@@ -218,25 +218,7 @@ async function assess(pr) {
     if (labels.has('needs-source')) await removeLabel(n, 'needs-source');
   }
 
-  const review = lane.lane === 'fix' ? { ok: true } : checkSelfReview(pr.body, files.map((f) => f.filename));
-  if (!review.ok) {
-    if (!labels.has('needs-self-review')) {
-      await addLabel(n, 'needs-self-review');
-      const how = review.required
-        .map((k) => `- run the \`${RUBRICS[k].skill}\` skill and paste its whole "${RUBRICS[k].heading}" report`)
-        .join('\n');
-      await comment(
-        n,
-        `🤖 Thanks! Before this can be merged, the description needs a **self-review**: the grade report from the house grading skill, run on this PR's files before review.\n\n` +
-          `${how}\n\n` +
-          `What's missing now:\n${review.problems.map((p) => `- ${p}`).join('\n')}\n\n` +
-          `The skills are in [\`.agents/skills/\`](https://github.com/${gh.repo}/tree/main/.agents/skills). An honest "needs work" is fine to report, but fixing what the grade finds before review is quicker for everyone. ` +
-          `Editing the description is enough: the next check picks up the change. The pull request stays open in the meantime. See [CONTRIBUTING.md](https://github.com/${gh.repo}/blob/main/CONTRIBUTING.md#self-review-required).`,
-      );
-    }
-    return 'needs-self-review';
-  }
-  if (labels.has('needs-self-review')) await removeLabel(n, 'needs-self-review');
+  if (labels.has('needs-self-review')) await removeLabel(n, 'needs-self-review'); // retired: the self-review is no longer required
   const filenames = files.map((f) => f.filename);
   const isMaintainer = MAINTAINERS.has(pr.author_association);
   const reviews = await gh.paginate(`/repos/{repo}/pulls/${n}/reviews`, 1000);

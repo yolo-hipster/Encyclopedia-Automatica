@@ -3,13 +3,12 @@
 //
 // A pull request (not a maintainer's) is stale when either:
 // - a maintainer requested changes and the branch hasn't changed in the 72 hours since, or
-// - it has carried `needs-self-review` or `needs-source` (the robot's requirements)
-//   for 72 hours.
+// - it has carried `needs-source` (the robot's requirement for a fix) for 72 hours.
 // It gets the `stale` label and one comment. The label comes off as soon as the reason is gone.
 //
 // It also removes the labels of the retired claim system (`claimed` on issues,
 // `competing-pr` on pull requests), so nothing reads as taken, and the retired
-// `needs-disclosure` label: the AI disclosure is asked for, no longer required.
+// `needs-disclosure` and `needs-self-review` labels: neither is required any more.
 //
 // Security: runs from main (schedule and workflow_dispatch always use the default branch),
 // runs no PR code, and only reads reviews and labels as data. No dependencies.
@@ -18,7 +17,6 @@
 
 import { client } from './lib/github.mjs';
 import { MAINTAINERS, STALE_HOURS, STALE_LABEL, WAITING_LABELS, hasSourceLine, hoursBetween } from './lib/stale.mjs';
-import { checkSelfReview } from './lib/selfreview.mjs';
 
 const gh = client();
 const now = () => process.env.STALE_NOW || new Date().toISOString();
@@ -41,13 +39,6 @@ const addLabel = (n, name) => call('POST', `/repos/{repo}/issues/${n}/labels`, {
 const removeLabel = (n, name) => call('DELETE', `/repos/{repo}/issues/${n}/labels/${encodeURIComponent(name)}`);
 
 const WAITING = {
-  'needs-self-review': {
-    why: "the self-review (the grading skill's report) is still missing from its description",
-    met: async (pr) => {
-      const files = await gh.paginate(`/repos/{repo}/pulls/${pr.number}/files`, 3000);
-      return checkSelfReview(pr.body, files.map((f) => f.filename)).ok;
-    },
-  },
   'needs-source': {
     why: 'the source for the correction is still missing from its description',
     met: async (pr) => hasSourceLine(pr.body),
@@ -97,6 +88,7 @@ async function sweep() {
     const labels = new Set((pr.labels || []).map((l) => l.name));
     if (labels.has('competing-pr')) await removeLabel(n, 'competing-pr'); // retired with the claim system
     if (labels.has('needs-disclosure')) await removeLabel(n, 'needs-disclosure'); // retired: the disclosure no longer blocks
+    if (labels.has('needs-self-review')) await removeLabel(n, 'needs-self-review'); // retired: the self-review is no longer required
     if (MAINTAINERS.has(pr.author_association) || isBot(pr.user)) continue;
     const reason = await staleReason(pr, labels);
     if (reason) {

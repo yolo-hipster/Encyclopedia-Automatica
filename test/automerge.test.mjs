@@ -300,30 +300,20 @@ test('a disclosed and reviewed PR merges without being asked or labelled undiscl
   assert.ok(!calls.some((c) => c.path === '/repos/o/r/issues/8/comments' && /AI tools and models/.test(c.body.body)));
 });
 
-test('a content PR without a self-review is labelled and commented once, then merged when fixed', async () => {
-  const files = { 3: [added('entries/x/index.md'), added('entries/x/demo.js')] };
+test('a content PR without a self-review merges: the report is no longer required', async () => {
+  const files = { 3: [added('entries/x/index.md')] };
   const checks = { [sha(3)]: green };
-  const first = await run({ prs: [pr(3, { body: disclosed })], files, checks });
-  assert.equal(merges(first.calls).length, 0);
-  assert.ok(first.calls.some((c) => c.path === '/repos/o/r/issues/3/labels' && c.body.labels[0] === 'needs-self-review'));
-  const note = first.calls.find((c) => c.path === '/repos/o/r/issues/3/comments');
-  assert.match(note.body.body, /grade-article/);
-  assert.match(note.body.body, /grade-demo/);
-
-  const again = await run({ prs: [pr(3, { body: disclosed, labels: [{ name: 'needs-self-review' }] })], files, checks });
-  assert.ok(!again.calls.some((c) => c.method !== 'GET'), 'no repeated comment');
-
-  const fixed = await run({ prs: [pr(3, { labels: [{ name: 'needs-self-review' }] })], files, checks });
-  assert.equal(merges(fixed.calls).length, 1);
-  assert.ok(fixed.calls.some((c) => c.method === 'DELETE' && c.path.endsWith('/labels/needs-self-review')));
+  const { calls } = await run({ prs: [pr(3, { body: disclosed })], files, checks });
+  assert.equal(merges(calls).length, 1);
+  assert.ok(!labelled(calls, 3).includes('needs-self-review'));
+  assert.ok(!calls.some((c) => c.path === '/repos/o/r/issues/3/comments' && /self-review/i.test(c.body.body)));
 });
 
-test('the self-review is still required when the disclosure is missing', async () => {
-  const p = pr(4, { body: 'Adds an entry.' });
+test('the retired needs-self-review label is removed and no longer holds a PR', async () => {
+  const p = pr(4, { body: 'Adds an entry.', labels: [{ name: 'needs-self-review' }, { name: 'undisclosed' }] });
   const { calls } = await run({ prs: [p], files: { 4: [added('entries/y/index.md')] }, checks: { [p.head.sha]: green } });
-  assert.equal(merges(calls).length, 0);
-  const labels = calls.filter((c) => c.path === '/repos/o/r/issues/4/labels').map((c) => c.body.labels[0]);
-  assert.deepEqual(labels, ['undisclosed', 'needs-self-review']);
+  assert.equal(merges(calls).length, 1);
+  assert.ok(calls.some((c) => c.method === 'DELETE' && c.path.endsWith('/labels/needs-self-review')));
 });
 
 // ---------------------------------------------------------------------------
@@ -421,7 +411,7 @@ const fix = (extra = {}) => ({
   issues: { 40: bug('qubit') },
 });
 
-test('a small fix for a confirmed bug is merged without a self-review', async () => {
+test('a small fix for a confirmed bug is merged', async () => {
   const r = await run(fix());
   assert.equal(r.code, 0, r.stderr);
   assert.deepEqual(merges(r.calls), ['/repos/o/r/pulls/9/merge']);

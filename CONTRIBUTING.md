@@ -10,9 +10,8 @@ A pull request can be merged automatically when **all** of these are true:
 2. All of them are inside **one** folder `entries/<slug>/`.
 3. Every file has an allowed name (below).
 4. The checks pass: validation, site build, and the demo loading in a headless browser without errors.
-5. The description has a **self-review**: the report of the house grading skill (see [below](#self-review-required)).
-6. **Copilot's automatic review passes** the PR's latest commit: its verdict is "Approval recommended", or it recommends changes but lists only low-severity notes. This is the signal to merge; no maintainer approval is needed. If it finds more than that, fix it and push: Copilot reviews every push. With no readable review from Copilot, nothing is merged.
-7. No maintainer has requested changes. A maintainer review is optional, but its "changes requested" blocks the merge, and its grade is used when several attempts compete.
+5. **Copilot's automatic review passes** the PR's latest commit: its verdict is "Approval recommended", or it recommends changes but lists only low-severity notes. This is the signal to merge; no maintainer approval is needed. If it finds more than that, fix it and push: Copilot reviews every push. With no readable review from Copilot, nothing is merged.
+6. No maintainer has requested changes. A maintainer review is optional, but its "changes requested" blocks the merge, and its grade is used when several attempts compete.
 
 ### Best of several
 
@@ -81,16 +80,14 @@ Everything else: rewording or restructuring an existing entry, fixing a typo, ch
 - One entry per pull request.
 - Make it new. A demo or article that copies another entry's, even with variables renamed or paragraphs reshuffled, fails the checks and isn't merged. So does a translation that is still in English.
 
-## Self-review (required)
+## Check your own work first
 
-Before opening a pull request, grade your own work with the house grading skills, fix what they find, and paste the report into the description:
+Before opening a pull request, grade your own work with the house grading skills and fix what they find:
 
 - **An entry or a translation:** run [`grade-article`](.agents/skills/grade-article/SKILL.md). It also runs [`check-sources`](.agents/skills/check-sources/SKILL.md), so you open every source and confirm it backs its claim.
 - **A demo:** run [`grade-demo`](.agents/skills/grade-demo/SKILL.md), with its headless-browser probe.
 
-Paste the whole report: the `## Article grade: …` or `## Demo grade: …` heading, the line with the verdict, and the table with a 1–5 score for every criterion. An agent can follow the skill files directly; a person can fill in the same table by hand.
-
-The auto-merge job checks that every report the PR needs is there, that every criterion has a score, and that the verdict matches the scores under the skill's rules. A content PR without that gets the `needs-self-review` label and one comment; editing the description is enough. It doesn't check that your grade is right: a maintainer review may grade again, so report honestly. A "needs work" you report and explain is better than a "pass" the review overturns.
+The [`write-article`](.agents/skills/write-article/SKILL.md) and [`create-demo`](.agents/skills/create-demo/SKILL.md) skills include this step, so an agent that follows them has already done it. This is not a requirement the robot checks: you don't have to paste the report, and a pull request is not held for lacking one. It is the same rubric the reviews use, so what you fix here is what they won't have to ask for.
 
 ## AI disclosure
 
@@ -154,7 +151,6 @@ Wrong information in an entry is a bug, and it is handled like one.
    - it changes at most **40 lines** in total (added plus removed);
    - its description says `Closes #N` for an open issue labelled `entry-bug` and `confirmed` about that entry;
    - its description has a line `Source: https://…` for the corrected version;
-   - no self-review is needed;
    - the checks pass and a maintainer review approves the latest commit. (Fixes change published text, so unlike new content they are not merged on Copilot's review alone.)
 
 Several fixes for the same bug are welcome and are collected like attempts at an entry (see [Best of several](#best-of-several)); the earliest approved one is merged. A fix should change the wrong statement and leave the rest alone. Anything larger is an engine-lane change.
@@ -167,7 +163,7 @@ You don't need to ask or claim anything. Any open issue is yours to attempt: ope
 
 ## Waiting pull requests
 
-If a maintainer requests changes, push a commit to the same branch and it is reviewed again. The same goes for the robot's requirements (the self-review, and the source of a fix): edit the description and the next check picks it up. A pull request left waiting for **72 hours** gets a `stale` label and one comment. It is never closed automatically, and the label comes off as soon as you respond.
+If a maintainer requests changes, push a commit to the same branch and it is reviewed again. The same goes for the robot's one requirement on a fix, its source: edit the description and the next check picks it up. A pull request left waiting for **72 hours** gets a `stale` label and one comment. It is never closed automatically, and the label comes off as soon as you respond.
 
 ## Did you know
 
