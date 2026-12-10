@@ -1,0 +1,26 @@
+title: ELIZA
+summary: "A 1960s MIT program that held typed conversations by spotting keywords and slotting the user's own words into canned replies. It understood nothing, yet many users felt understood, and it is usually called the first chatbot."
+hook: "Joseph Weizenbaum's secretary asked him to leave the room so she could talk privately with his program **ELIZA**, which understood nothing she typed"
+kind: system
+infobox:
+  field: Natural language processing
+  created_by: Joseph Weizenbaum
+  year: 1966
+  rules: "Pick the highest-ranked keyword, match the sentence to a pattern, fill in a reply template"
+  behaviour: "Turns the user's statements back into questions; falls back to stock phrases or an earlier remark"
+tags: [artificial-intelligence, natural-language-processing, chatbots, history-of-computing]
+related: [chatbot, turing-test, natural-language-processing, large-language-model, expert-system, ai-winter]
+sources:
+  - title: "Weizenbaum (1966), ELIZA: A Computer Program for the Study of Natural Language Communication between Man and Machine, Communications of the ACM 9(1), 36–45"
+    url: https://doi.org/10.1145/365153.365168
+  - title: "Lane et al. (2025), ELIZA Reanimated: The world's first chatbot restored on the world's first time sharing system, arXiv"
+    url: https://arxiv.org/abs/2501.06707
+  - title: "Ciston et al. (2026), The First Chatbot's Multiple Personalities, IEEE Spectrum"
+    url: https://spectrum.ieee.org/eliza-chatbot-source-code
+  - title: "Schwartz (2019), Why People Demanded Privacy to Confide in the World's First Chatbot, IEEE Spectrum"
+    url: https://spectrum.ieee.org/why-people-demanded-privacy-to-confide-in-the-worlds-first-chatbot
+  - title: "Uenuma (2026), Why the Computer Scientist Behind the World's First Chatbot Dedicated His Life to Publicizing the Threat Posed by A.I., Smithsonian Magazine"
+    url: https://www.smithsonianmag.com/history/why-the-computer-scientist-behind-the-worlds-first-chatbot-dedicated-his-life-to-publicizing-the-threat-posed-by-ai-180987971/
+demo:
+  title: Talk to a miniature ELIZA
+  description: "Type a sentence, or replay the conversation from Weizenbaum's 1966 paper, and watch each step: pronoun swapping, the winning keyword, the pattern match and the filled-in template. The script is a small, simplified one in the style of the original DOCTOR."
