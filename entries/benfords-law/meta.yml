@@ -1,0 +1,31 @@
+title: Benford's Law
+summary: "In many real-world collections of figures, about 30% of the numbers start with 1 and fewer than 5% start with 9. Auditors use the pattern to flag figures that may be invented, but only for data that should follow it."
+hook: "the first pages of old books of logarithm tables wore out fastest, a clue to **Benford's law**: in many real data sets about 30% of the numbers start with 1"
+kind: concept
+infobox:
+  field: Probability and statistics
+  also_known_as: First-digit law
+  introduced_by: Simon Newcomb; rediscovered by Frank Benford in 1938
+  year: 1881
+  key_results: "Leading digit d appears with share log10(1 + 1/d)"
+  used_in: Auditing and screening data for invented figures
+tags: [mathematics, statistics, probability, forensic-accounting]
+related: [collatz-conjecture, logarithm, scale-invariance, simpsons-paradox, monty-hall-problem]
+sources:
+  - title: "Newcomb (1881), Note on the Frequency of Use of the Different Digits in Natural Numbers, American Journal of Mathematics 4(1), 39–40"
+    url: https://doi.org/10.2307/2369148
+  - title: "Benford (1938), The Law of Anomalous Numbers, Proceedings of the American Philosophical Society 78(4), 551–572"
+    url: https://www.jstor.org/stable/984802
+  - title: "Berger and Hill (2021), The mathematics of Benford's law: a primer, Statistical Methods & Applications 30, 779–795"
+    url: https://arxiv.org/abs/1909.07527
+  - title: "Nigrini (1999), I've Got Your Number, Journal of Accountancy, May 1999"
+    url: https://www.journalofaccountancy.com/issues/1999/may/nigrini/
+  - title: "Phillips (2009), Simon Newcomb and \"Natural Numbers\" (Benford's Law), AMS Feature Column"
+    url: https://www.ams.org/featurecolumn/archive/newcomb.html
+  - title: "Lagarias and Soundararajan (2006), Benford's law for the 3x+1 function, Journal of the London Mathematical Society 74(2), 289–303"
+    url: https://arxiv.org/abs/math/0509175
+  - title: "Deckert, Myagkov and Ordeshook (2011), Benford's Law and the Detection of Election Fraud, Political Analysis 19(3), 245–268"
+    url: https://authors.library.caltech.edu/27643
+demo:
+  title: Count the leading digits
+  description: "Pick a data set and compare its leading digits with Benford's law. Multiply every value by a factor: powers of 2 and products of random numbers keep their pattern, an even spread and heights do not."
