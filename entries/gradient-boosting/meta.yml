@@ -1,0 +1,29 @@
+title: Gradient Boosting
+summary: An ensemble that adds one small tree at a time, each fitted to the error the trees before it left behind, so a weak model is built up into a strong one.
+hook: "adding hundreds of small trees, each trained on the error the previous ones left, called **gradient boosting**"
+kind: algorithm
+infobox:
+  task: Predicting a number or a class from tabular data
+  introduced_by: Jerome H. Friedman, generalising AdaBoost by Yoav Freund and Robert Schapire
+  year: "2001 for the gradient form; AdaBoost in 1997"
+  named_by: Friedman, for reading boosting as gradient descent in the space of functions
+  key_parameters: Number of trees, learning rate, tree depth or leaf count, row and column subsampling
+  guarantee: Each stage lowers the training loss when the new tree follows the negative gradient; nothing is guaranteed about error on unseen data
+  variants: Stochastic gradient boosting, XGBoost, LightGBM, CatBoost, LambdaMART
+tags: [ensemble-learning, trees, supervised-learning, boosting]
+related: [gradient-descent, overfitting, cross-validation, decision-tree, perceptron]
+sources:
+  - title: "Friedman (2001), Greedy Function Approximation: A Gradient Boosting Machine, The Annals of Statistics 29(5), 1189-1232"
+    url: https://doi.org/10.1214/aos/1013203451
+  - title: "Friedman (2002), Stochastic Gradient Boosting, Computational Statistics & Data Analysis"
+    url: https://doi.org/10.1016/S0167-9473(01)00065-2
+  - title: "Freund and Schapire (1997), A Decision-Theoretic Generalization of On-Line Learning and an Application to Boosting, Journal of Computer and System Sciences 55(1)"
+    url: https://doi.org/10.1006/jcss.1997.1504
+  - title: "Chen and Guestrin (2016), XGBoost: A Scalable Tree Boosting System, KDD 2016"
+    url: https://arxiv.org/abs/1603.02754
+  - title: "Ke et al. (2017), LightGBM: A Highly Efficient Gradient Boosting Machine, NeurIPS 2017"
+    url: https://papers.nips.cc/paper/6907-lightgbm-a-highly-efficient-gradient-boosting-machine
+  - title: "Prokhorenkova et al. (2017), CatBoost: Unbiased Boosting with Categorical Features"
+    url: https://arxiv.org/abs/1706.09516
+  - title: "scikit-learn user guide, Ensembles: Gradient boosting, random forests, bagging, voting, stacking"
+    url: https://scikit-learn.org/stable/modules/ensemble.html
