@@ -11,8 +11,8 @@ const W = canvas.width, H = canvas.height;
 const C = { bg: '#fffdf8', ink: '#1d1b17', muted: '#6b655a', rule: '#d9d1bf', rust: '#b4441f', teal: '#1c7a82', gold: '#d4a72c', violet: '#7b6fa8' };
 
 // Pronoun swaps, applied word by word (two-word phrases first).
-const PAIRS = { 'i am': 'you are', 'you are': 'i am' };
-const SWAP = { i: 'you', "i'm": 'you are', me: 'you', my: 'your', myself: 'yourself', am: 'are', mine: 'yours', you: 'i', your: 'my', yours: 'mine', yourself: 'myself', "you're": 'i am' };
+const PAIRS = Object.assign(Object.create(null), { 'i am': 'you are', 'you are': 'i am' });
+const SWAP = Object.assign(Object.create(null), { i: 'you', "i'm": 'you are', me: 'you', my: 'your', myself: 'yourself', am: 'are', mine: 'yours', you: 'i', your: 'my', yours: 'mine', yourself: 'myself', "you're": 'i am' });
 const SAD = ['sad', 'unhappy', 'depressed', 'sick', 'miserable', 'lonely'];
 
 // The script: keyword (as typed), rank, and rules written in the swapped words.
