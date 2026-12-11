@@ -1,0 +1,29 @@
+title: Cross-Entropy
+summary: "A measure of how surprised a set of predicted probabilities is by what actually happens. It is the standard loss for training classifiers and language models, and it can never fall below the entropy of the data."
+hook: "a classifier that gives the right answer a 0.1% chance pays a **cross-entropy** penalty about 19 times larger than one that gives it a 70% chance"
+kind: concept
+infobox:
+  field: "Information theory, machine learning"
+  also_known_as: "Cross-entropy loss; log loss (with two classes)"
+  key_results: "H(p, q) = H(p) + D_KL(p ‖ q), so cross-entropy is never below the entropy H(p)"
+  used_in: "Training classifiers; evaluating language models (perplexity)"
+tags: [information-theory, probability, loss-functions, foundations]
+related: [softmax, kullback-leibler-divergence, shannon-entropy, loss-function, logistic-regression, large-language-model, gradient-descent, overfitting]
+sources:
+  - title: "Zhang, Lipton, Li and Smola (2023), Dive into Deep Learning, appendix: Information Theory"
+    url: https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/information-theory.html
+  - title: "Zhang, Lipton, Li and Smola (2023), Dive into Deep Learning, chapter on linear classification: Softmax Regression"
+    url: https://d2l.ai/chapter_linear-classification/softmax-regression.html
+  - title: "Shannon (1948), A Mathematical Theory of Communication, Bell System Technical Journal 27, 379–423 and 623–656"
+    url: https://people.csail.mit.edu/dmoshkov/courses/codes/shannon1948.pdf
+  - title: "Encyclopedia of Mathematics, Kullback–Leibler information (citing Kullback and Leibler (1951), On information and sufficiency, Annals of Mathematical Statistics 22, 79–86)"
+    url: https://encyclopediaofmath.org/wiki/Kullback-Leibler_information
+  - title: "Jurafsky and Martin, Speech and Language Processing (3rd ed. draft), chapter 3: N-gram Language Models, section on perplexity and entropy"
+    url: https://web.stanford.edu/~jurafsky/slp3/3.pdf
+  - title: "scikit-learn documentation, sklearn.metrics.log_loss"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.metrics.log_loss.html
+  - title: "de Boer, Kroese, Mannor and Rubinstein (2005), A Tutorial on the Cross-Entropy Method, Annals of Operations Research 134, 19–67"
+    url: https://www.doi.org/10.1007/S10479-005-5724-Z
+demo:
+  title: Make a model's guesses match the truth
+  description: "Pick the true distribution of four outcomes, then drag the model's predicted probabilities. Each outcome's share of the cross-entropy is drawn as a block, and the total never drops below the entropy line until the two distributions match."
