@@ -9,7 +9,7 @@ const H = canvas.height;
 const names = ['sunny', 'cloudy', 'rainy', 'snowy'];
 const colours = ['#d4a72c', '#7b6fa8', '#1c7a82', '#b4441f'];
 const N = names.length;
-const Q_MIN = 0.001; // the model may never say "impossible", or the surprise would be infinite
+const Q_MIN = 0.001; // dragging never sets a bar to exactly 0, where the surprise would be infinite
 
 const presets = {
   town: { label: 'Truth: a mixed climate', p: [0.5, 0.25, 0.15, 0.1] },
@@ -112,7 +112,7 @@ function draw() {
     ctx.fillText(names[i], L.x + i * slot + slot / 2, BOTTOM + 16);
     ctx.fillStyle = '#6b655a';
     ctx.font = '11px system-ui, sans-serif';
-    ctx.fillText(`surprise ${(-log2(s.q[i])).toFixed(2)} bits`, L.x + i * slot + slot / 2, BOTTOM + 30);
+    ctx.fillText(`surprise ${s.q[i] > 0 ? (-log2(s.q[i])).toFixed(2) : '∞'} bits`, L.x + i * slot + slot / 2, BOTTOM + 30);
   }
 
   // Right: stacked contributions p(x) * (-log2 q(x))
@@ -132,7 +132,8 @@ function draw() {
   }
   let acc = 0;
   for (let i = 0; i < N; i++) {
-    const c = s.p[i] * -log2(s.q[i]);
+    if (s.p[i] === 0) continue; // outcomes that never happen add nothing, whatever q says
+    const c = s.q[i] > 0 ? s.p[i] * -log2(s.q[i]) : Infinity;
     if (c <= 0) continue;
     const y0 = bitsY(acc), y1 = bitsY(acc + c);
     ctx.fillStyle = colours[i];
@@ -185,6 +186,12 @@ function draw() {
     ctx.fillText('loss = entropy', tx, TOP + 206);
   }
   syncSliders();
+  if (s.drag < 0) {
+    summary.value =
+      `Cross-entropy H(p, q) = ${fmt(hpq)} bits; entropy H(p) = ${fmt(hp)} bits; ` +
+      `gap KL(p‖q) = ${fmt(kl)} bits; swapped order H(q, p) = ${fmt(hqp)} bits.` +
+      (kl < 0.0005 ? ' The model matches the truth, so the loss equals the entropy.' : '');
+  }
 }
 
 // Pointer dragging on the model bars
@@ -257,9 +264,7 @@ Object.keys(presets).forEach((k) => {
 });
 controls.append(
   button('Set q equal to p', () => {
-    s.q = s.p.map((v) => Math.max(Q_MIN, v));
-    const t = s.q.reduce((a, b) => a + b, 0);
-    s.q = s.q.map((v) => v / t);
+    s.q = s.p.slice(); // an exact copy: q may hold zeros wherever p does
     draw();
   }),
   button('Reset model to 25% each', () => {
@@ -268,5 +273,9 @@ controls.append(
   }),
 );
 names.forEach((name, i) => controls.append(el('label', {}, `q(${name}) `, sliders[i])));
+
+const summary = el('output', { className: 'summary' });
+summary.setAttribute('aria-live', 'polite');
+controls.append(summary);
 
 draw();
