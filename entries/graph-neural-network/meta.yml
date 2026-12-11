@@ -1,0 +1,17 @@
+title: Graph neural network
+summary: A neural network that learns from objects and their relationships by exchanging information along the edges of a graph.
+kind: concept
+infobox:
+  field: Machine learning
+  also_known_as: GNN
+tags: [machine-learning, graph-theory, deep-learning]
+related: [neural-network, graph-theory, gradient-descent, graph-isomorphism]
+sources:
+  - title: "Gilmer et al. (2017), Neural Message Passing for Quantum Chemistry, ICML"
+    url: https://proceedings.mlr.press/v70/gilmer17a.html
+  - title: "Xu et al. (2019), How Powerful are Graph Neural Networks?, ICLR"
+    url: https://arxiv.org/abs/1810.00826
+  - title: "Khemani et al. (2024), A review of graph neural networks: concepts, architectures, techniques, challenges, datasets, applications, and future directions, Journal of Big Data"
+    url: https://link.springer.com/article/10.1186/s40537-023-00876-4
+  - title: "Rusch, Bronstein and Mishra (2023), A Survey on Oversmoothing in Graph Neural Networks"
+    url: https://arxiv.org/abs/2303.10993
