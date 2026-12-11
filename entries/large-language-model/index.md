@@ -1,4 +1,4 @@
-A large language model (LLM) is a neural network trained on a very large body of text to guess the next piece of text. Repeated over a huge corpus, that objective produces a program that can finish a sentence, answer a question, translate a paragraph or write code. The "large" refers to two things: the number of adjustable parameters and the amount of training text.
+Given the opening of a sentence, a large language model (LLM) can finish it; given a question, it can answer, translate a paragraph or write code. Such a model is a neural network trained on a very large body of text to guess the next piece of text, and repeating that simple objective over a huge corpus produces these abilities. The "large" refers to two things: the number of adjustable parameters and the amount of training text.
 
 ## Predicting the next token
 
