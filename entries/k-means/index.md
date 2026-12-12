@@ -36,7 +36,7 @@ The number of clusters k has to be picked, and there is no universal answer: the
 
 ## Cost
 
-One round costs about n times k distance computations: each of the n points is compared with the k centres. In practice the number of rounds is usually small, but the worst case is exponential. Vattani showed that k-means needs $2^{\Omega(n)}$ iterations even in the plane, and the best known upper bound is O(n^{kd}). Finding the exact best clustering is NP-hard, even with just two clusters (Arthur and Vassilvitskii). Seeding the centres with k-means++ gives an O(log k)-competitive result in expectation (Arthur and Vassilvitskii).
+One round costs about $n \times k$ distance computations, where n is the number of points: each point is compared with the k centres. In practice the number of rounds is usually small, but the worst case is exponential. Vattani showed that k-means needs $2^{\Omega(n)}$ iterations even in the plane, and the best known upper bound is $O(n^{kd})$, where d is the dimension. Finding the exact best clustering is NP-hard, even with just two clusters (Arthur and Vassilvitskii). Seeding the centres with k-means++ gives an O(log k)-competitive result in expectation (Arthur and Vassilvitskii).
 
 ## Weaknesses
 

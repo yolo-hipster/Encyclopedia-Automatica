@@ -17,8 +17,8 @@ sources:
     url: https://projecteuclid.org/euclid.bsmsp/1200512992
   - title: "Arthur and Vassilvitskii (2007), k-means++: The Advantages of Careful Seeding, Symposium on Discrete Algorithms"
     url: https://www.cs.columbia.edu/~verma/classes/uml/ref/clustering_kmean_plusplus_arthur_vassilvitskii.pdf
-  - title: "Vattani (2009), k-means requires exponentially many iterations even in the plane, Discrete and Computational Geometry"
-    url: https://arxiv.org/abs/0812.0382
+  - title: "Vattani (2011), k-means requires exponentially many iterations even in the plane, Discrete and Computational Geometry"
+    url: https://doi.org/10.1007/s00454-011-9340-1
   - title: "Rousseeuw (1987), Silhouettes: a graphical aid to the interpretation and validation of cluster analysis, Journal of Computational and Applied Mathematics"
     url: https://doi.org/10.1016/0377-0427(87)90125-7
   - title: "Schubert (2023), Stop using the elbow criterion for k-means and how to choose the number of clusters instead"
