@@ -1,0 +1,20 @@
+title: Large Language Model
+summary: A neural network trained on a very large body of text to predict the next token, which lets it write, translate, answer questions and hold conversations.
+hook: "a **large language model** can take on a new task from a few examples placed in its prompt, without any change to its trained weights"
+kind: concept
+infobox:
+  field: "Artificial intelligence, natural language processing"
+  also_known_as: LLM
+  key_results: "Loss falls as a power law with model size, data and compute"
+  used_in: "Chatbots, translation, summarisation, coding assistants"
+tags: [language-models, deep-learning, natural-language-processing, transformers]
+related: [attention-mechanism, byte-pair-encoding, softmax, ai-alignment, eliza, transformer, gpt, context-window]
+sources:
+  - title: "Jurafsky and Martin (2026), Speech and Language Processing, 3rd edition draft, Volume I: Large Language Models"
+    url: https://web.stanford.edu/~jurafsky/slp3/
+  - title: "Brown et al. (2020), Language Models are Few-Shot Learners, arXiv:2005.14165"
+    url: https://arxiv.org/abs/2005.14165
+  - title: "Kaplan et al. (2020), Scaling Laws for Neural Language Models, arXiv:2001.08361"
+    url: https://arxiv.org/abs/2001.08361
+  - title: "Ouyang et al. (2022), Training language models to follow instructions with human feedback, arXiv:2203.02155"
+    url: https://arxiv.org/abs/2203.02155
