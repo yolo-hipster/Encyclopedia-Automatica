@@ -20,7 +20,7 @@ The algorithm minimises
 
 $$J = \sum_{j=1}^{k} \sum_{x \in C_j} \lVert x - \mu_j \rVert^2$$
 
-$J$ is the total squared distance between points and their centres. Here $C_j$ is the set of points assigned to cluster $j$, $x$ is a point of that set, and $\mu_j$ is the centre of cluster $j$; $\lVert \cdot \rVert$ is the Euclidean norm, which measures a distance. Each assignment step moves every point to its nearest centre, so it never increases $J$, and each update step moves a centre to the mean of its points, which never increases the sum of squared distances within that cluster. A round therefore leaves $J$ the same or lower, and since there are finitely many ways to assign the points, the algorithm always stops; when a round changes nothing, the algorithm is done. The rounds can be stepped through in the demo above.
+$J$ is the sum of squared distances between each point and its centre. Here $C_j$ is the set of points assigned to cluster $j$, $x$ is a point of $C_j$, and $\mu_j$ is the centre of cluster $j$; $\lVert \cdot \rVert$ is the Euclidean norm, which measures a distance. Each assignment step moves every point to its nearest centre, so it never increases $J$, and each update step moves a centre to the mean of its points, which never increases the sum of squared distances within that cluster. A round therefore leaves $J$ the same or lower, and since there are finitely many ways to assign the points, the algorithm always stops; when a round changes nothing, the algorithm is done. The rounds can be stepped through in the demo above.
 
 The method is usually credited to Stuart Lloyd, who described it at Bell Labs in 1957 for quantising signals, though his report wasn't published until 1982. James MacQueen gave it the name "k-means" in 1967.
 
@@ -40,7 +40,7 @@ One round costs about n times k distance computations: each of the n points is c
 
 ## Weaknesses
 
-- The method finds a local optimum, not the best one. Different starting centres can give different results. In practice it is run several times and the best result is kept (Arthur and Vassilvitskii note this standard practice), or started with k-means++, which spreads the initial centres out by choosing starting points with probability proportional to their contribution to the error.
+- The method finds a local optimum, not the best one. Different starting centres can give different results. In practice it is run several times and the best result is kept (Arthur and Vassilvitskii note this standard practice), or started with k-means++, which spreads the initial centres out by choosing starting points with probability proportional to their contribution to the objective.
 - The method assumes roughly spherical, similarly sized clusters. Because it uses straight-line distance to a centre, it splits long, curved or nested shapes badly. The demo can draw two concentric rings.
 - Scale matters. A feature measured in metres and one in millimetres get very different weight, so data is usually standardised first.
 
