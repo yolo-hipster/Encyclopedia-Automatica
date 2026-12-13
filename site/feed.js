@@ -37,6 +37,7 @@
     try {
       localStorage.setItem(KEY, JSON.stringify(profile));
     } catch {}
+    renderPanel();
   };
   const save = () => {
     clearTimeout(saveTimer);
@@ -123,7 +124,6 @@
       article.classList.toggle('is-less', next === -1);
       say(next === 1 ? `More like ${it.t}: noted.` : next === -1 ? `Less like ${it.t}: noted.` : `Cleared for ${it.t}.`);
       rerank();
-      renderPanel();
     };
     more.addEventListener('click', () => vote(1));
     less.addEventListener('click', () => vote(-1));

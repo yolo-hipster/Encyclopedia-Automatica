@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildFeedIndex, cosine, tokens, vectors, NEIGHBOURS } from '../scripts/lib/feed.mjs';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import '../site/feed-rank.js';
 
 const F = globalThis.AutomaticaFeed;
@@ -228,4 +230,46 @@ test('summary: counts what the panel shows', () => {
   const s = F.summary(index(), p, ['adam-optimizer']);
   assert.deepEqual({ opened: s.opened, more: s.more, less: s.less, shown: s.shown }, { opened: 2, more: 1, less: 1, shown: 1 });
   assert.deepEqual(s.areas.map(([a]) => a), ['ai', 'physics']);
+});
+
+test('the feed panel follows saved views and opens without a vote', () => {
+  let notify, click, flush, saved, now = 0;
+  const element = () => ({
+    setAttribute() {},
+    addEventListener() {},
+    append(...children) { this.textContent = children.map((c) => c.textContent ?? c).join(' '); },
+  });
+  const panel = element();
+  const nodes = {
+    feed: { ...element(), addEventListener(type, fn) { if (type === 'click') click = fn; } },
+    'feed-data': { textContent: JSON.stringify(index()) },
+    'feed-knows': panel,
+  };
+  const browser = {
+    AutomaticaFeed: F,
+    document: { getElementById: (id) => nodes[id], createElement: element, addEventListener() {} },
+    localStorage: { getItem: () => null, setItem(key, value) { saved = JSON.parse(value); } },
+    performance: { now: () => now },
+    addEventListener() {},
+    clearTimeout() {},
+    setTimeout(fn) { flush = fn; },
+    IntersectionObserver: class {
+      constructor(fn) { notify = fn; }
+      observe() {}
+    },
+  };
+  browser.window = browser;
+  runInNewContext(readFileSync(new URL('../site/feed.js', import.meta.url), 'utf8'), browser);
+
+  const target = { dataset: { slug: 'overfitting' } };
+  notify([{ target, isIntersecting: true }]);
+  now = 6000;
+  notify([{ target, isIntersecting: false }]);
+  flush();
+  assert.equal(saved.items.overfitting.i, 1);
+  assert.match(panel.textContent, /1 card it has shown you here/);
+
+  click({ target: { closest: () => ({ dataset: { open: 'overfitting' } }) } });
+  assert.equal(saved.items.overfitting.o, 1);
+  assert.match(panel.textContent, /1 entry you have opened/);
 });
