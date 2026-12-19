@@ -253,37 +253,48 @@ const stepBtn = el('button', { type: 'button', textContent: 'One generation' });
 stepBtn.addEventListener('click', () => { generation(); announce(); });
 const newBtn = el('button', { type: 'button', textContent: 'New population' });
 newBtn.addEventListener('click', () => { randomPop(); announce(); });
-const status = el('output');
-status.setAttribute('aria-live', 'polite');
+const status = el('p');
+const liveStatus = el('div');
+liveStatus.setAttribute('role', 'status');
+Object.assign(liveStatus.style, { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)' });
 
 controls.append(
   el('label', {}, 'Mutation rate ', mutIn, ' ', mutOut),
   el('label', {}, 'Tournament size ', tourIn, ' ', tourOut),
   runBtn, stepBtn, newBtn,
-  el('div', {}, status),
+  status, liveStatus,
 );
 
-function announce() {
+function updateStatus() {
   const st = s.hist[s.hist.length - 1];
   let bestN = s.pop[0];
   for (const n of s.pop) if (fitness(decode(n)) > fitness(decode(bestN))) bestN = n;
   const bits = bestN.toString(2).padStart(BITS, '0').replace(/(\d{4})(?=\d)/g, '$1 ');
   const found = s.bestEver >= BEST_F - 1e-9 ? 'The best possible string has been found.' :
     `Best possible fitness: ${BEST_F.toFixed(3)}.`;
-  status.value = `Generation ${s.gen}. Best now: ${st.best.toFixed(3)} (string ${bits}, x = ${decode(bestN).toFixed(3)}). ` +
+  const near = bestN !== BEST_N && st.best.toFixed(3) === BEST_F.toFixed(3);
+  const bestText = near ? `within 0.001 of the optimum (${st.best.toFixed(7)})` : st.best.toFixed(3);
+  status.textContent = `Generation ${s.gen}. Best now: ${bestText} (string ${bits}, x = ${decode(bestN).toFixed(3)}). ` +
     `Mean: ${st.mean.toFixed(3)}. Different strings: ${st.distinct} of ${POP}. ${found}`;
+}
+
+function announce() {
+  updateStatus();
+  liveStatus.textContent = status.textContent;
 }
 
 landscapePath();
 randomPop();
-announce();
+updateStatus();
 draw();
-let lastStep = 0, lastSay = 0;
+let lastStep = 0;
 function frame(t) {
   if (s.running && t - lastStep > 160) {
+    const before = s.bestEver;
     generation();
     lastStep = t;
-    if (t - lastSay > 1000) { announce(); lastSay = t; }
+    if (before < BEST_F - 1e-9 && s.bestEver >= BEST_F - 1e-9) announce();
+    else updateStatus();
   }
   draw();
   requestAnimationFrame(frame);
