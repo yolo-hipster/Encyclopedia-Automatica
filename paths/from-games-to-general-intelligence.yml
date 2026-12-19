@@ -1,0 +1,12 @@
+title: What does beating a champion prove?
+summary: Compare two board game victories with a machine that can switch tasks. Decide what evidence you would want before calling a system general.
+
+steps:
+  - entry: deep-blue
+    why: Start with a clear test of skill. Follow how a chess machine used search and a hand-crafted evaluation to choose a move.
+  - entry: alphago
+    why: Move to a game with many more choices per turn. See how learned judgments guide the search, then ask which skills would transfer to chess.
+  - entry: large-language-model
+    why: Try a different test of breadth. One model can translate, answer questions and write code using the same next-token objective.
+  - entry: artificial-general-intelligence
+    why: Compare winning at one game, handling many tasks and adapting to unfamiliar ones. Which abilities should a definition of general intelligence require?
