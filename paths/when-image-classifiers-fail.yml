@@ -1,0 +1,12 @@
+title: When can an image classifier fail?
+summary: Use a competition score, a training example and two ways of changing a photo to ask what a high accuracy score leaves out.
+
+steps:
+  - entry: alexnet
+    why: Start with the ImageNet contest. What counts as a correct prediction when a model gets five guesses?
+  - entry: overfitting
+    why: Before trusting a score, ask which pictures the model has already seen. Compare its performance on training images and fresh ones.
+  - entry: data-augmentation
+    why: Try to narrow that gap by varying the training pictures. Which changes preserve the label you want the model to learn?
+  - entry: adversarial-example
+    why: Reverse the question. Can a change that leaves the subject obvious to a person still overturn the prediction of an accurate classifier?
