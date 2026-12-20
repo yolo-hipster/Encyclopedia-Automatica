@@ -1,0 +1,23 @@
+title: pH
+summary: A logarithmic measure of acidity based on the effective amount of hydrogen ions in a solution.
+hook: "one step on the **pH** scale represents a tenfold change in hydrogen-ion activity"
+kind: concept
+infobox:
+  field: Chemistry
+  introduced_by: Søren Sørensen
+  year: 1909
+tags: [chemistry]
+related: [chemical-equilibrium, haemoglobin, le-chateliers-principle]
+sources:
+  - title: "Buck et al. (2002): Measurement of pH. Definition, standards, and procedures (IUPAC Recommendations)"
+    url: https://www.degruyterbrill.com/document/doi/10.1351/pac200274112169/html
+  - title: "Science History Institute: Søren Sørensen"
+    url: https://www.sciencehistory.org/education/scientific-biographies/soren-sorensen/
+  - title: "OpenStax Chemistry 2e: pH and pOH"
+    url: https://openstax.org/books/chemistry-2e/pages/14-2-ph-and-poh
+  - title: "OpenStax Chemistry 2e: Relative Strengths of Acids and Bases"
+    url: https://openstax.org/books/chemistry-2e/pages/14-3-relative-strengths-of-acids-and-bases
+  - title: "OpenStax Chemistry 2e: Acid-Base Titrations"
+    url: https://openstax.org/books/chemistry-2e/pages/14-7-acid-base-titrations
+  - title: "OpenStax Biology 2e: Transport of Gases in Human Bodily Fluids"
+    url: https://openstax.org/books/biology-2e/pages/39-4-transport-of-gases-in-human-bodily-fluids
