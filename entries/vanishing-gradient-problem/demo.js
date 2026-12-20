@@ -114,7 +114,12 @@ function compute() {
 // ---------- text ----------
 const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 function sci(lg) {
-  if (lg > -2 && lg < 3) return (10 ** lg).toPrecision(2).replace(/\.?0+$/, '');
+  if (lg > -2 && lg < 3) {
+    const v = 10 ** lg;
+    if (v >= 10) return String(Math.round(v));
+    const t = v.toPrecision(2);
+    return t.includes('.') ? t.replace(/0+$/, '').replace(/\.$/, '') : t;
+  }
   let e = Math.floor(lg);
   let m = 10 ** (lg - e);
   if (m >= 9.95) { m = 1; e += 1; }

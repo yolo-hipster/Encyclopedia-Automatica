@@ -12,7 +12,7 @@ Write $h_l$ for the outputs of layer $l$, so that $h_l = \varphi(W_l h_{l-1})$, 
 
 $$\frac{\partial E}{\partial h_1} = \frac{\partial E}{\partial h_L}\,\frac{\partial h_L}{\partial h_{L-1}}\cdots\frac{\partial h_2}{\partial h_1}.$$
 
-Each factor $\partial h_l / \partial h_{l-1}$ combines the weights $W_l$ with the slope $\varphi'$ of the activation function at that layer. Hochreiter (1998) showed that if, at every step, a weight times a slope is smaller than 1 in size, the error flow shrinks exponentially with the number of steps; if it is larger than 1, it grows exponentially.
+Each factor $\partial h_l / \partial h_{l-1}$ combines the weights $W_l$ with the slope $\varphi'$ of the activation function at that layer. For a chain of single neurons, Hochreiter (1998) showed that if, at every step, the weight times the slope is smaller than 1 in size, the error flow shrinks exponentially with the number of steps; if it is larger than 1, it grows exponentially. In layers of many neurons each factor is a matrix, and small individual weights do not settle the matter, since many of them add up. What counts is how much each layer's matrix stretches or shrinks the signal as a whole, and a long product of such matrices still tends to grow or shrink exponentially (Grosse, 2019).
 
 ```mermaid
 flowchart RL
