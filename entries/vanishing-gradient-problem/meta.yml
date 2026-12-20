@@ -1,0 +1,36 @@
+title: Vanishing Gradient Problem
+summary: When a deep or recurrent neural network learns by backpropagation, the error signal is multiplied by a factor at every layer, so it can shrink towards zero before reaching the early layers, which then barely learn.
+hook: "the **vanishing gradient problem** was analysed in a 1991 diploma thesis at the Technical University of Munich, six years before its author co-published the LSTM network designed to get around it"
+kind: concept
+infobox:
+  field: "Machine learning, neural networks"
+  also_known_as: "Vanishing gradients"
+  introduced_by: "Sepp Hochreiter (1991 diploma thesis); Yoshua Bengio, Patrice Simard and Paolo Frasconi (1994)"
+  year: 1991
+  key_results: "When each layer or time step scales the error signal by less than 1, the signal shrinks exponentially with the number of steps"
+  opposite: "Exploding gradient problem"
+  used_in: "Explains the design of LSTM networks, careful weight initialisation, gradient clipping and residual connections"
+tags: [neural-networks, deep-learning, training, optimization, history]
+related: [backpropagation, activation-function, gradient-descent, batch-normalization, recurrent-neural-network, long-short-term-memory, residual-connection, relu]
+sources:
+  - title: "Hochreiter (1998), The Vanishing Gradient Problem During Learning Recurrent Neural Nets and Problem Solutions, International Journal of Uncertainty, Fuzziness and Knowledge-Based Systems 6(2), 107-116"
+    url: https://doi.org/10.1142/S0218488598000094
+  - title: "Bengio, Simard & Frasconi (1994), Learning long-term dependencies with gradient descent is difficult, IEEE Transactions on Neural Networks 5(2), 157-166"
+    url: https://doi.org/10.1109/72.279181
+  - title: "Schmidhuber, Hochreiter & Bengio (1999), Evaluating Benchmark Problems by Random Guessing, book chapter manuscript (credits Hochreiter's 1991 thesis)"
+    url: https://www.bioinf.jku.at/publications/older/ch9.pdf
+  - title: "Hochreiter & Schmidhuber (1997), Long Short-Term Memory, Neural Computation 9(8), 1735-1780"
+    url: https://doi.org/10.1162/neco.1997.9.8.1735
+  - title: "Glorot & Bengio (2010), Understanding the difficulty of training deep feedforward neural networks, AISTATS 2010, PMLR 9:249-256"
+    url: https://proceedings.mlr.press/v9/glorot10a.html
+  - title: "He, Zhang, Ren & Sun (2015), Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification, ICCV 2015 (arXiv:1502.01852)"
+    url: https://arxiv.org/abs/1502.01852
+  - title: "Pascanu, Mikolov & Bengio (2013), On the difficulty of training recurrent neural networks, ICML 2013, PMLR 28(3):1310-1318"
+    url: https://proceedings.mlr.press/v28/pascanu13.html
+  - title: "He, Zhang, Ren & Sun (2015), Deep Residual Learning for Image Recognition, arXiv:1512.03385"
+    url: https://arxiv.org/abs/1512.03385
+  - title: "Grosse (2019), Lecture 14: Learning Long-Term Dependencies, CSC421 course notes, University of Toronto"
+    url: https://www.cs.toronto.edu/~rgrosse/courses/csc421_2019/readings/L14%20Exploding%20and%20Vanishing%20Gradients.pdf
+demo:
+  title: Watch the error signal fade or blow up
+  description: Pick an activation function, a depth and a weight scale, and see how large the error signal is at each layer of a randomly initialised network as backpropagation carries it from the output back to the first layer.
