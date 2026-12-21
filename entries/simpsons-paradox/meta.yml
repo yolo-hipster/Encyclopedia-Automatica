@@ -1,0 +1,29 @@
+title: Simpson's Paradox
+summary: "A trend that holds in every group of a data set can vanish or reverse when the groups are pooled, because the groups differ in size and make-up. It is why an overall average can point the wrong way."
+hook: "a treatment can beat another among mild cases and among severe cases yet lose overall, an effect called **Simpson's paradox**"
+kind: concept
+infobox:
+  field: Statistics
+  also_known_as: Association reversal
+  introduced_by: Karl Pearson (1899) and George Udny Yule (1903); named after Edward H. Simpson
+  year: "1899; Simpson's paper 1951"
+  key_results: "A pooled rate is the group rates weighted by each group's mix, so different mixes can flip a comparison"
+  used_in: Medical studies, discrimination cases, causal inference
+tags: [statistics, probability, causal-inference, paradoxes]
+related: [monty-hall-problem, benfords-law, confounding, causal-inference, randomized-controlled-trial, overfitting, curse-of-dimensionality]
+sources:
+  - title: "Simpson (1951), The Interpretation of Interaction in Contingency Tables, Journal of the Royal Statistical Society, Series B 13(2), 238–241"
+    url: https://doi.org/10.1111/j.2517-6161.1951.tb00088.x
+  - title: "Bickel, Hammel and O'Connell (1975), Sex Bias in Graduate Admissions: Data from Berkeley, Science 187(4175), 398–404"
+    url: https://doi.org/10.1126/science.187.4175.398
+  - title: "Weinberger (2021, revised 2026), Simpson's Paradox, Stanford Encyclopedia of Philosophy"
+    url: https://plato.stanford.edu/entries/paradox-simpson/
+  - title: "Pearl (2013), Understanding Simpson's Paradox, UCLA Cognitive Systems Laboratory Technical Report R-414 (edited version in The American Statistician, 2014)"
+    url: https://ftp.cs.ucla.edu/pub/stat_ser/r414.pdf
+  - title: "R Core Team, UCBAdmissions: Student Admissions at UC Berkeley, R datasets package documentation"
+    url: https://search.r-project.org/R/refmans/datasets/html/UCBAdmissions.html
+  - title: "Freedman, Pisani and Purves (1998), Statistics, 3rd edition, chapter 2: the Berkeley admissions example (excerpt)"
+    url: https://www2.math.upenn.edu/~kazdan/210/notes-misc/gradadmit2.html
+demo:
+  title: Change who gets which treatment
+  description: "Within each severity group the new treatment always does 10 points better. Move the sliders to change how many severe patients each treatment gets, and watch the overall comparison flip. Made-up numbers."
