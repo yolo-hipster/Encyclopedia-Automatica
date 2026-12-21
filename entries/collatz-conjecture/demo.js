@@ -8,10 +8,12 @@ const L = { x: 46, y: 30, w: 330, h: 320 };
 const R = { x: 430, y: 30, w: 270, h: 320 };
 const N = 10000;
 
-function path(n) {
+function path(start) {
+  // An exact start can still grow beyond Number.MAX_SAFE_INTEGER.
+  let n = BigInt(start);
   const out = [n];
-  while (n !== 1 && out.length < 2000) {
-    n = n % 2 === 0 ? n / 2 : 3 * n + 1;
+  while (n !== 1n && out.length < 2000) {
+    n = n % 2n === 0n ? n / 2n : 3n * n + 1n;
     out.push(n);
   }
   return out;
@@ -29,12 +31,14 @@ for (let n = 1; n <= N; n++) {
   if (c > maxSteps) maxSteps = c;
 }
 
-const s = { n: 27, shown: 0, p: path(27) };
+const s = { n: 27, shown: 0, p: [], peak: 1n };
 
 function setN(n) {
   n = Math.max(1, Math.min(1e12, Math.floor(n) || 1));
   s.n = n;
   s.p = path(n);
+  s.peak = s.p.reduce((a, b) => a > b ? a : b);
+  summary.textContent = `${s.p.length - 1} steps, peak ${s.peak.toLocaleString('en')}`;
   s.shown = 0;
   input.value = String(n);
 }
@@ -43,10 +47,10 @@ function draw() {
   ctx.fillStyle = '#fffdf8';
   ctx.fillRect(0, 0, W, H);
   const p = s.p;
-  const peak = Math.max(...p);
-  const logMax = Math.log10(Math.max(peak, 10));
+  const peak = s.peak;
+  const logMax = Math.log10(Math.max(Number(peak), 10));
   const lx = (i) => L.x + (i / Math.max(1, p.length - 1)) * L.w;
-  const ly = (v) => L.y + L.h - (Math.log10(v) / logMax) * L.h;
+  const ly = (v) => L.y + L.h - (Math.log10(Number(v)) / logMax) * L.h;
 
   // Left: trajectory, log scale
   ctx.strokeStyle = '#d9d1bf';
@@ -73,7 +77,8 @@ function draw() {
   ctx.fillStyle = '#1d1b17';
   ctx.textAlign = 'left';
   ctx.font = '600 13px system-ui, sans-serif';
-  ctx.fillText(`Start ${s.n.toLocaleString('en')}: ${p.length - 1} steps, peak ${peak.toLocaleString('en')}`, L.x, L.y - 12);
+  ctx.fillText(`Start ${s.n.toLocaleString('en')}: ${p.length - 1} steps`, L.x, 12);
+  ctx.fillText(`Peak ${peak.toLocaleString('en')}`, L.x, 26);
   ctx.font = '12px system-ui, sans-serif';
   ctx.fillStyle = '#6b655a';
   if (k) ctx.fillText(`now at ${p[k - 1].toLocaleString('en')}`, L.x, L.y + L.h + 20);
@@ -121,6 +126,8 @@ const button = (label, fn) => {
 };
 const input = el('input', { type: 'number', min: '1', max: '1000000000000', value: '27', style: 'width:9em' });
 input.addEventListener('change', () => setN(Number(input.value)));
+// Keep the exact figures readable when the canvas shrinks on a phone.
+const summary = el('output', { style: 'flex-basis:100%' });
 controls.append(
   el('label', {}, 'Start at ', input),
   button('27', () => setN(27)),
@@ -128,7 +135,9 @@ controls.append(
   button('871', () => setN(871)),
   button('Random', () => setN(1 + Math.floor(Math.random() * 1e6))),
   button('n + 1', () => setN(s.n + 1)),
+  summary,
 );
+setN(27);
 
 function frame() {
   if (s.shown < s.p.length) s.shown += Math.max(1, Math.ceil(s.p.length / 90));
