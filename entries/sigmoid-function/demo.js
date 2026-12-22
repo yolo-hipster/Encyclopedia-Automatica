@@ -204,6 +204,7 @@ function describe() {
   let t = `At z = ${z.toFixed(1)}: σ(z) = ${v.toFixed(3)} (yes ${(v * 100).toFixed(1)}%, no ${((1 - v) * 100).toFixed(1)}%), ` +
     `slope σ'(z) = ${d.toFixed(4)}, ${((d / 0.25) * 100).toFixed(1)}% of its 0.25 peak at z = 0.`;
   t += Math.abs(z) > SAT_SIG ? ' The curve is saturated here: the slope is below 0.01.' : '';
+  t += ` Ten layers at this slope would scale an error signal by ${sci(Math.pow(d, 10))}.`;
   if (s.tanh) t += ` tanh(z) = ${Math.tanh(z).toFixed(3)}, which equals 2σ(2z) − 1 = ${(2 * sigma(2 * z) - 1).toFixed(3)}; its slope is ${dTanh(z).toFixed(4)}.`;
   statusEl.textContent = t;
 }
