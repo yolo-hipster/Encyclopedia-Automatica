@@ -26,7 +26,7 @@ A spam filter computes a score $z = 2$ for an email. The sigmoid turns this into
 
 The slope at that point is $0.881 \times 0.119 \approx 0.105$. At $z = 5$ the output is about 0.993 and the slope only about 0.0066, so nudging the score barely moves the output. Learning by [gradient descent](entry:gradient-descent) relies on that slope, which is why saturation matters.
 
-At the output, a well-chosen loss largely cancels this problem. With [cross-entropy](entry:cross-entropy) loss, the slope of the loss with respect to $z$ simplifies to $\sigma(z) - y$, where $y$ is 1 for spam and 0 otherwise (Jurafsky and Martin, chapter 4). If the email at $z = 5$ was in fact not spam, that slope is $0.993 - 0 = 0.993$: a strong correction, even though the sigmoid's own slope there is tiny. The logarithm in the loss undoes the exponential in the sigmoid, so the output saturates only when the model is already right (Goodfellow et al., section 6.2.2.2).
+At the output, a well-chosen loss keeps learning going despite this. With [cross-entropy](entry:cross-entropy) loss, the slope of the loss with respect to $z$ simplifies to $\sigma(z) - y$, where $y$ is 1 for spam and 0 otherwise (Jurafsky and Martin, chapter 4). If the email at $z = 5$ was in fact not spam, that slope is $0.993 - 0 = 0.993$: a strong correction, even though the sigmoid's own slope there is tiny. The sigmoid is still saturated, but the logarithm in the loss undoes its exponential, so the loss's gradient becomes small only when the model already has the right answer (Goodfellow et al., section 6.2.2.2).
 
 The demo above plots $\sigma$ and its slope. Drag the input to see where the curve flattens, and switch on tanh to compare the two.
 
