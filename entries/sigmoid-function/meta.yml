@@ -1,0 +1,32 @@
+title: Sigmoid Function
+summary: "The S-shaped logistic function σ(z) = 1/(1 + e^(−z)), which squeezes any number into the range 0 to 1. It turns scores into probabilities, controls the gates of LSTM networks, and its flat tails slow learning in deep networks."
+hook: "the S-shaped **sigmoid function** found in many neural networks began in 1838 as a Belgian mathematician's model of population growth"
+kind: concept
+infobox:
+  field: "Mathematics, statistics, machine learning"
+  also_known_as: "Logistic function, logistic sigmoid"
+  introduced_by: "Pierre-François Verhulst, as a model of population growth"
+  year: 1838
+  named_by: "Verhulst, who called it logistic in 1845"
+  key_results: "σ(−z) = 1 − σ(z); its slope σ(z)(1 − σ(z)) is at most 0.25; tanh(z) = 2σ(2z) − 1"
+  used_in: "Logistic regression, yes/no output units, LSTM gates, early neural network hidden layers"
+tags: [neural-networks, foundations, statistics, history]
+related: [activation-function, logistic-regression, softmax, cross-entropy, vanishing-gradient-problem, backpropagation, long-short-term-memory, relu]
+sources:
+  - title: "Goodfellow, Bengio & Courville (2016), Deep Learning, MIT Press, chapter 6: Deep Feedforward Networks (sections 6.2.2.2 and 6.3.2)"
+    url: https://www.deeplearningbook.org/contents/mlp.html
+  - title: "Jurafsky & Martin, Speech and Language Processing (3rd ed. draft, August 2026), chapter 4: Logistic Regression and Text Classification"
+    url: https://web.stanford.edu/~jurafsky/slp3/4.pdf
+  - title: "Jurafsky & Martin, Speech and Language Processing (3rd ed. draft, August 2026), chapter 14: RNNs and LSTMs"
+    url: https://web.stanford.edu/~jurafsky/slp3/14.pdf
+  - title: "Zhang et al., Dive into Deep Learning, Multilayer Perceptrons: Activation Functions"
+    url: https://d2l.ai/chapter_multilayer-perceptrons/mlp.html
+  - title: "Glorot & Bengio (2010), Understanding the difficulty of training deep feedforward neural networks, AISTATS 2010, PMLR 9:249-256"
+    url: https://proceedings.mlr.press/v9/glorot10a.html
+  - title: "Bacaër (2011), Verhulst and the logistic equation (1838), in A Short History of Mathematical Population Dynamics, Springer"
+    url: https://doi.org/10.1007/978-0-85729-115-8_6
+  - title: "Cramer (2004), The early origins of the logit model, Studies in History and Philosophy of Biological and Biomedical Sciences 35(4), 613-626"
+    url: https://doi.org/10.1016/j.shpsc.2004.09.003
+demo:
+  title: Slide along the S-curve
+  description: Move the input and watch the sigmoid's output, its slope and the yes/no probabilities it gives. The slope peaks at 0.25 in the middle and all but vanishes in the shaded tails. Switch on tanh to compare the two S-curves.
