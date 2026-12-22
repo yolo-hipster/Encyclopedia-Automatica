@@ -1,0 +1,12 @@
+title: Does a fluent reply show understanding?
+summary: Compare two ways to produce convincing replies, then examine a thought experiment and the objections to it.
+
+steps:
+  - entry: eliza
+    why: Begin with a conversation. Trace a reply back to a word substitution and notice how easy it is to supply meaning yourself.
+  - entry: byte-pair-encoding
+    why: To see how a different kind of chatbot works, first look at how text can be divided into reusable pieces.
+  - entry: large-language-model
+    why: Replace the hand-written replies with predictions learned from text. What could you tell about the difference from a transcript alone?
+  - entry: chinese-room
+    why: Now separate what the reader sees from what happens inside. Test the claim that following rules is enough for understanding against the replies to Searle.
