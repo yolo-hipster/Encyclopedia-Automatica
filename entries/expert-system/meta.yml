@@ -1,0 +1,29 @@
+title: Expert System
+summary: "A program that captures a human specialist's know-how as if-then rules and chains them together to give advice and explain it. Called AI's first real commercial products, they boomed in the 1980s and then went bust."
+hook: "in a blinded 1979 test, outside specialists rated the antibiotic choices of the **expert system** MYCIN higher than those of any of nine human prescribers"
+kind: concept
+infobox:
+  field: "Artificial intelligence, knowledge engineering"
+  also_known_as: Knowledge-based system
+  introduced_by: "Edward Feigenbaum, Joshua Lederberg and Bruce Buchanan (DENDRAL)"
+  year: 1965
+  key_results: "The knowledge principle: competence comes mainly from domain knowledge, not the reasoning method"
+  used_in: "Chemistry (DENDRAL), infection treatment advice (MYCIN), computer configuration (XCON)"
+tags: [artificial-intelligence, history-of-computing, knowledge-representation, expert-systems]
+related: [ai-winter, eliza, deep-blue, machine-learning, large-language-model, explainable-ai]
+sources:
+  - title: "Buchanan & Shortliffe (eds.) (1984), Rule-Based Expert Systems: The MYCIN Experiments of the Stanford Heuristic Programming Project, Addison-Wesley (chapters 1, 5 and 36)"
+    url: https://people.dbmi.columbia.edu/~ehs7001/Buchanan-Shortliffe-1984/MYCIN%20Book.htm
+  - title: "Yu et al. (1979), An Evaluation of MYCIN's Advice, Journal of the American Medical Association 242, 1279–1282 (reprinted as chapter 31 of Buchanan & Shortliffe 1984)"
+    url: https://people.dbmi.columbia.edu/shortliffe/Buchanan-Shortliffe-1984/Chapter-31.pdf
+  - title: "Lindsay, Buchanan, Feigenbaum & Lederberg (1993), DENDRAL: A case study of the first expert system for scientific hypothesis formation, Artificial Intelligence 61(2), 209–261"
+    url: https://doi.org/10.1016/0004-3702(93)90068-M
+  - title: "McDermott (1980), R1: An Expert in the Computer Systems Domain, Proceedings of AAAI-80"
+    url: https://cdn.aaai.org/AAAI/1980/AAAI80-076.pdf
+  - title: "Haigh (2024), How the AI Boom Went Bust, Communications of the ACM 67(2), 22–26"
+    url: https://cacm.acm.org/?p=750773
+  - title: "National Research Council (1999), Funding a Revolution: Government Support for Computing Research, chapter 9: Developments in Artificial Intelligence"
+    url: https://books.nap.edu/read/6323/chapter/11
+demo:
+  title: Consult a tiny expert system
+  description: "A toy knowledge base of 13 rules for identifying animals, run by a backward-chaining engine like MYCIN's. Answer its questions yourself or let a simulated animal answer, press Why? to see which rule needs the fact, and try the fruit bat and the house cat, which its rules never anticipated."
