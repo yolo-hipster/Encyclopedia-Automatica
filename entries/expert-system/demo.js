@@ -252,7 +252,7 @@ function answer(v) {
 }
 yes.addEventListener('click', () => answer(true));
 no.addEventListener('click', () => answer(false));
-whyB.addEventListener('click', () => { if (pending || result) { showWhy = !showWhy; draw(); describe(); } else reset(); });
+whyB.addEventListener('click', () => { if (pending || result) { showWhy = !showWhy; lastAuto = performance.now(); draw(); describe(); } else reset(); });
 restart.addEventListener('click', () => { reset(); lastAuto = performance.now(); });
 who.addEventListener('change', () => { reset(); lastAuto = performance.now(); });
 
@@ -263,7 +263,8 @@ let lastAuto = performance.now();
 reset();
 const NAMES = Object.keys(ANIMALS);
 function tick(now) {
-  const a = ANIMALS[who.value];
+  // While Why? or How? is open, the simulated animal waits so the explanation stays put.
+  const a = showWhy ? null : ANIMALS[who.value];
   if (a && pending && now - lastAuto > 1100) {
     lastAuto = now;
     advance(!!a[pending.fact]);
