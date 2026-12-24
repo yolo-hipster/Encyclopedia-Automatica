@@ -265,6 +265,9 @@ function draw() {
   ctx.fillText(line2, 12, H - 10);
 
   pathOut.value = r.path.map(letter).join(' ');
+  const f = s.focus;
+  dayOut.value = `Day ${f + 1} of ${DAYS}: ${s.obs[f]} ice cream${s.obs[f] > 1 ? 's' : ''}, ` +
+    `P(hot) = ${r.pHot[f].toFixed(2)}, best path says ${r.path[f] === 0 ? 'hot' : 'cold'}.`;
 }
 
 function update() {
@@ -299,10 +302,16 @@ truthLabel.prepend(truthIn);
 truthIn.addEventListener('change', () => { s.showTruth = truthIn.checked; draw(); });
 
 const pathLabel = el('label', {}, 'Most likely weather: ');
-const pathOut = el('output', { ariaLive: 'polite' });
+const pathOut = el('output');
 pathLabel.append(pathOut);
 
-controls.append(sampleBtn, persistLabel, truthLabel, pathLabel);
+// Text readout of the selected day, so keyboard and screen-reader users get feedback.
+const dayLabel = el('label', {}, 'Selected day: ');
+const dayOut = el('output');
+dayOut.setAttribute('aria-live', 'polite');
+dayLabel.append(dayOut);
+
+controls.append(sampleBtn, persistLabel, truthLabel, pathLabel, dayLabel);
 
 // Clicking (or pressing 1, 2, 3 on the focused day) edits the diary.
 function setDay(t, n) {
