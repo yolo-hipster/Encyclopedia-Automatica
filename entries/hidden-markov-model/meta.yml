@@ -1,0 +1,25 @@
+title: Hidden Markov Model
+summary: A probability model in which a chain of unseen states, each depending only on the one before, produces a sequence of observations, used to infer the hidden states from what can be seen.
+hook: "the algorithm used to decode **hidden Markov models** was first published in a 1967 paper on error-correcting codes"
+kind: concept
+infobox:
+  field: "Probability, machine learning"
+  also_known_as: "HMM"
+  introduced_by: "Leonard Baum and colleagues"
+  year: "late 1960s"
+  key_results: "Forward, Viterbi and Baum–Welch algorithms"
+  used_in: "Speech recognition, part-of-speech tagging, gene finding"
+tags: [probability, machine-learning, sequence-models, speech-recognition, bioinformatics]
+related: [markov-chain, viterbi-algorithm, expectation-maximization, bayesian-network, recurrent-neural-network, speech-recognition, markov-decision-process]
+sources:
+  - title: "Rabiner (1989), A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition, Proceedings of the IEEE 77(2)"
+    url: https://people.engr.tamu.edu/rgutier/web_courses/cpsc689_s07/rabiner1989tutorialHMM.pdf
+  - title: "Jurafsky and Martin, Speech and Language Processing (3rd ed. draft), Appendix A: Hidden Markov Models"
+    url: https://web.stanford.edu/~jurafsky/slp3/A.pdf
+  - title: "Eddy (2004), What is a hidden Markov model?, Nature Biotechnology 22"
+    url: https://www.nature.com/articles/nbt1004-1315
+  - title: "Forney (2005), The Viterbi Algorithm: A Personal History"
+    url: https://arxiv.org/abs/cs/0504020
+demo:
+  title: Guess the weather from an ice-cream diary
+  description: Click a day to change how many ice creams were eaten, or sample a new fortnight, and watch the most likely weather path and each day's chance of being hot update. Transition probabilities are a simplified symmetric version of the textbook example.
