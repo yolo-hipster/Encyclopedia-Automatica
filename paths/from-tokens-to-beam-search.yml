@@ -1,0 +1,12 @@
+title: How a model chooses a sentence
+summary: Follow one sentence from pieces of text to competing endings, and see why choosing the likeliest next piece can cost a better ending.
+
+steps:
+  - entry: byte-pair-encoding
+    why: Start by breaking a word into pieces. These are the units a model can choose between at each step.
+  - entry: large-language-model
+    why: Watch the model predict one more piece from the text so far. Each choice becomes context for the next prediction.
+  - entry: softmax
+    why: To compare possible next pieces, turn their scores into probabilities that add up to one.
+  - entry: beam-search
+    why: Keep several unfinished sentences in play and compare how their probabilities evolve. Which ending would you lose by keeping only one?
