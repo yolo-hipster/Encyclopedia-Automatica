@@ -7,7 +7,7 @@ infobox:
   also_known_as: CoT prompting
   introduced_by: Jason Wei and colleagues at Google
   year: 2022
-  key_results: "Gains appear only in models of roughly 100 billion parameters or more"
+  key_results: "In Wei et al.'s 2022 experiments, gains appeared only in models of roughly 100 billion parameters or more"
   opposite: Standard (direct-answer) prompting
   used_in: "Maths word problems, symbolic reasoning, reasoning models"
 tags: [language-models, prompting, reasoning, natural-language-processing]

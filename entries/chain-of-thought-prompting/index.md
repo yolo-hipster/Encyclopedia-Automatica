@@ -20,13 +20,13 @@ Given the cafeteria question after a plain version of that example, which states
 
 On GSM8K, a benchmark of grade-school maths word problems, Google's 540-billion-parameter PaLM model solved 17.9% of problems with standard prompting and 56.9% with chain-of-thought prompting. At the time that beat the best published result, about 55%, from a fine-tuned [GPT-3](entry:gpt) that ranked candidate solutions with a separately trained verifier.
 
-Wei and colleagues found gains only in models of roughly 100 billion parameters or more. Smaller models wrote fluent but illogical chains and often did worse than with standard prompting, so the authors described chain-of-thought reasoning as an [emergent ability](entry:emergent-abilities) of model scale. Zero-shot chain of thought also gave large jumps: with OpenAI's InstructGPT model text-davinci-002, Kojima and colleagues reported accuracy rising from 17.7% to 78.7% on the MultiArith benchmark and from 10.4% to 40.7% on GSM8K.
+In the models Wei and colleagues tested, gains appeared only at roughly 100 billion parameters or more. Their smaller models wrote fluent but illogical chains and often did worse than with standard prompting, so the authors described chain-of-thought reasoning as an [emergent ability](entry:emergent-abilities) of model scale. Zero-shot chain of thought also gave large jumps: with OpenAI's InstructGPT model text-davinci-002, Kojima and colleagues reported accuracy rising from 17.7% to 78.7% on the MultiArith benchmark and from 10.4% to 40.7% on GSM8K.
 
 Later work found the benefit is narrower than those headline results suggest. Zayne Sprague and colleagues reviewed more than 100 papers and ran their own tests of 14 models on 20 datasets. Chain of thought helped mostly on maths and symbolic logic, with much smaller gains on other tasks.
 
 ## Self-consistency
 
-A model usually writes its single most likely chain (greedy decoding; see [beam search](entry:beam-search)). Xuezhi Wang and colleagues proposed [sampling](entry:temperature-sampling) many different chains instead and keeping the final answer that the most chains agree on, a method they called **self-consistency**. In symbols, if a chain of reasoning $r$ leads to answer $a$, the method looks for
+A model usually writes one chain by greedy decoding, picking the most likely next token at each step, which does not guarantee the most likely chain overall (see [beam search](entry:beam-search)). Xuezhi Wang and colleagues proposed [sampling](entry:temperature-sampling) many different chains instead and keeping the final answer that the most chains agree on, a method they called **self-consistency**. In symbols, if a chain of reasoning $r$ leads to answer $a$, the method looks for
 
 $$\hat a = \arg\max_a \sum_{r} P(r, a \mid x),$$
 
