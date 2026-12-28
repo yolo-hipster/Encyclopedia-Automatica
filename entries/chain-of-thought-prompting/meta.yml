@@ -1,0 +1,34 @@
+title: Chain-of-Thought Prompting
+summary: Getting a language model to write out intermediate reasoning steps before its final answer, which makes large models much better at maths word problems and other multi-step tasks.
+hook: "adding **chain-of-thought** examples to a prompt raised a 540-billion-parameter model's score on grade-school maths problems from about 18% to 57%"
+kind: concept
+infobox:
+  field: "Natural language processing, machine learning"
+  also_known_as: CoT prompting
+  introduced_by: Jason Wei and colleagues at Google
+  year: 2022
+  key_results: "Gains appear only in models of roughly 100 billion parameters or more"
+  opposite: Standard (direct-answer) prompting
+  used_in: "Maths word problems, symbolic reasoning, reasoning models"
+tags: [language-models, prompting, reasoning, natural-language-processing]
+related: [large-language-model, prompt-engineering, in-context-learning, few-shot-learning, emergent-abilities, beam-search, reinforcement-learning, explainable-ai]
+sources:
+  - title: "Wei et al. (2022), Chain-of-Thought Prompting Elicits Reasoning in Large Language Models, NeurIPS 2022"
+    url: https://arxiv.org/abs/2201.11903
+  - title: "Wei & Zhou (2022), Language Models Perform Reasoning via Chain of Thought, Google Research blog"
+    url: https://research.google/blog/language-models-perform-reasoning-via-chain-of-thought/
+  - title: "Kojima et al. (2022), Large Language Models are Zero-Shot Reasoners, NeurIPS 2022"
+    url: https://arxiv.org/abs/2205.11916
+  - title: "Wang et al. (2023), Self-Consistency Improves Chain of Thought Reasoning in Language Models, ICLR 2023"
+    url: https://arxiv.org/abs/2203.11171
+  - title: "Nye et al. (2021), Show Your Work: Scratchpads for Intermediate Computation with Language Models"
+    url: https://arxiv.org/abs/2112.00114
+  - title: "Turpin et al. (2023), Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting"
+    url: https://arxiv.org/abs/2305.04388
+  - title: "Sprague et al. (2025), To CoT or not to CoT? Chain-of-thought helps mainly on math and symbolic reasoning, ICLR 2025"
+    url: https://arxiv.org/abs/2409.12183
+  - title: "DeepSeek-AI (2025), DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning, Nature 645"
+    url: https://arxiv.org/abs/2501.12948
+demo:
+  title: Take a majority vote over reasoning paths
+  description: A toy model of self-consistency with made-up accuracies. Sample several chains of thought for the cafeteria question, change how often one chain is right, and see when voting helps and when a shared mistake wins the vote.
