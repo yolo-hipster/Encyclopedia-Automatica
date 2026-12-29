@@ -2,7 +2,7 @@ Picture a country where everyone drives on the right. No single driver gains any
 
 ## Intuition
 
-Think of it as a state with no regrets: once the choices are revealed, every player finds that their own move was the best available reply to the others'. Such a move is called a **best response**, so a Nash equilibrium is a combination in which every player's move is a best response to all the others.
+Think of it as a state with no regrets about strategy. Each player looks at the strategies the others are using and finds that their own pays at least as much, on average, as anything else they could do. A strategy like that is called a **best response**, so a Nash equilibrium is a combination in which every player's strategy is a best response to all the others. When players randomize, a single round can still turn out badly: the guarantee is about what a strategy pays on average before the moves are revealed.
 
 The analogy has limits. An equilibrium resists one player changing course alone, not a group changing together, and it says nothing about whether the outcome is good: some equilibria leave everyone worse off than they could be.
 
@@ -48,5 +48,5 @@ Nash's result is that every finite game, meaning finitely many players each with
 ## Limits and misconceptions
 
 - **An equilibrium is not an optimum.** It guarantees only that nobody gains by deviating alone. The prisoner's dilemma and the café game both have equilibria that every player would gladly trade for another outcome.
-- **It does not always predict what happens.** When a game has several equilibria, the definition alone cannot say which one players will reach. This motivated refinements such as Selten's subgame-perfect equilibrium (1965), which demands an equilibrium in every stage of a game, so that only credible threats count. A monopolist's threat of a price war, say, is ignored if the war would be too costly to wage.
+- **It does not always predict what happens.** When a game has several equilibria, the definition alone cannot say which one players will reach. This motivated refinements such as Selten's subgame-perfect equilibrium (1965), which demands an equilibrium in every subgame, meaning every self-contained continuation of a game played in stages, so that only credible threats count. A monopolist's threat of a price war, say, is ignored if the war would be too costly to wage.
 - **It assumes a lot of knowledge.** In its classic form, each player knows the others' options and payoffs. Harsanyi showed in 1967–68 how to analyse games in which players have only beliefs about one another.

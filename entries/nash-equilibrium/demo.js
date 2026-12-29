@@ -123,7 +123,14 @@
   adjustLabel.append(adjustBox, ' Let both players drift toward what pays more');
   adjustBox.addEventListener('change', () => { s.adjust = adjustBox.checked; s.trail = []; });
 
-  controls.append(presetRow, pS.label, qS.label, adjustLabel);
+  // Text readout for screen readers (and small screens), updated on manual changes only.
+  const readout = document.createElement('output');
+  readout.id = 'readout';
+  readout.setAttribute('aria-live', 'polite');
+  readout.htmlFor.add('row-mix', 'col-mix');
+  adjustBox.addEventListener('change', () => { if (!s.adjust) announce(); });
+
+  controls.append(presetRow, pS.label, qS.label, adjustLabel, readout);
   controls.style.display = 'grid';
   controls.style.gap = '8px';
 
@@ -135,6 +142,10 @@
     if (!s.dragging && (x < SQ.x - 12 || x > SQ.x + SQ.size + 12 || y < SQ.y - 12 || y > SQ.y + SQ.size + 12)) return false;
     s.q = clamp01((x - SQ.x) / SQ.size);
     s.p = clamp01(1 - (y - SQ.y) / SQ.size);
+    // A click on a ★ lands exactly on that equilibrium.
+    for (const e of equilibria(GAMES[s.g])) {
+      if (Math.hypot(toX(e.q) - x, toY(e.p) - y) < 11) { s.p = e.p; s.q = e.q; }
+    }
     refresh();
     return true;
   }
@@ -328,9 +339,16 @@
     const bestR = Math.max(rowPay(G, 1, s.q), rowPay(G, 0, s.q));
     const bestC = Math.max(colPay(G, s.p, 1), colPay(G, s.p, 0));
     const regretR = bestR - uR, regretC = bestC - uC;
-    const tol = 0.005;
-    const isEq = regretR < tol && regretC < tol;
-    return { gR, gC, uR, uC, regretR, regretC, isEq };
+    const worst = Math.max(regretR, regretC);
+    const isEq = worst < 1e-9;
+    const near = !isEq && worst < 0.02;
+    const corner = (s.p === 0 || s.p === 1) && (s.q === 0 || s.q === 1);
+    let text;
+    if (isEq) text = '★ Nash equilibrium: no one gains by switching alone.';
+    else if (near) text = 'Near an equilibrium; a switch still gains a little.';
+    else if (s.adjust && corner) text = 'Drift is stuck here, yet this is no equilibrium.';
+    else text = 'Not an equilibrium: someone gains by switching.';
+    return { gR, gC, uR, uC, regretR, regretC, isEq, text };
   }
 
   function draw() {
@@ -357,20 +375,27 @@
     ctx.fillStyle = INK;
     ctx.fillText(`At the black dot: p = ${s.p.toFixed(2)}, q = ${s.q.toFixed(2)}`, 20, y);
     ctx.fillStyle = RUST;
-    ctx.fillText(`Row expects ${st.uR.toFixed(2)}; switching could add ${st.regretR.toFixed(2)}`, 20, y + 20);
+    ctx.fillText(`Row expects ${st.uR.toFixed(2)}; switching could add ${st.regretR.toFixed(3)}`, 20, y + 20);
     ctx.fillStyle = TEAL;
-    ctx.fillText(`Column expects ${st.uC.toFixed(2)}; switching could add ${st.regretC.toFixed(2)}`, 20, y + 40);
+    ctx.fillText(`Column expects ${st.uC.toFixed(2)}; switching could add ${st.regretC.toFixed(3)}`, 20, y + 40);
     ctx.font = '600 13px system-ui, sans-serif';
     ctx.fillStyle = st.isEq ? INK : MUTED;
-    ctx.fillText(st.isEq ? '★ Nash equilibrium: neither player gains by switching alone.' : 'Not an equilibrium: someone gains by switching alone.', 20, y + 64);
+    ctx.fillText(st.text, 20, y + 64);
 
     ctx.font = '12px system-ui, sans-serif';
     ctx.fillStyle = MUTED;
     const list = eqs.map((e) => (e.pure ? `(${G.moves[e.i]}, ${G.moves[e.j]})` : `mixed p = ${frac(e.p)}, q = ${frac(e.q)}`)).join(';  ');
     ctx.fillText('Equilibria (★): ' + list, 20, y + 84);
-    ctx.fillText('Drag the dot in the square.', SQ.x, SQ.y + SQ.size + 50);
+    ctx.fillText('Drag the dot; click a ★ to jump onto it.', SQ.x, SQ.y + SQ.size + 50);
 
-    canvas.setAttribute('aria-label', `${G.name}. Equilibria: ${list}. Current mix p ${s.p.toFixed(2)}, q ${s.q.toFixed(2)}. ${st.isEq ? 'This is a Nash equilibrium.' : 'Not an equilibrium.'}`);
+    const table = [0, 1].flatMap((i) => [0, 1].map((j) => `Row ${G.moves[i]}, Column ${G.moves[j]}: ${G.A[i][j]} and ${G.B[i][j]}`)).join('; ');
+    canvas.setAttribute('aria-label', `${G.name}. Payoffs, Row then Column. ${table}. Equilibria: ${list}.`);
+    return st;
+  }
+
+  function announce() {
+    const st = status(GAMES[s.g]);
+    readout.value = `p = ${s.p.toFixed(2)}, q = ${s.q.toFixed(2)}. Row expects ${st.uR.toFixed(2)} and could gain ${st.regretR.toFixed(3)} by switching. Column expects ${st.uC.toFixed(2)} and could gain ${st.regretC.toFixed(3)}. ${st.text.replace('★ ', '')}`;
   }
 
   function refresh() {
@@ -379,22 +404,22 @@
     buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === s.g)));
     s.trail = [];
     draw();
+    announce();
   }
 
   // Two-population replicator dynamics, integrated with small RK4 steps.
   function step(dt) {
     const G = GAMES[s.g];
     const f = (p, q) => [p * (1 - p) * rowGain(G, q), q * (1 - q) * colGain(G, p)];
-    const lo = 0.002, hi = 0.998;
-    let p = Math.min(hi, Math.max(lo, s.p)), q = Math.min(hi, Math.max(lo, s.q));
+    let p = s.p, q = s.q;
     const k1 = f(p, q);
     const k2 = f(p + dt / 2 * k1[0], q + dt / 2 * k1[1]);
     const k3 = f(p + dt / 2 * k2[0], q + dt / 2 * k2[1]);
     const k4 = f(p + dt * k3[0], q + dt * k3[1]);
     p += dt / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
     q += dt / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
-    s.p = Math.min(hi, Math.max(lo, p));
-    s.q = Math.min(hi, Math.max(lo, q));
+    s.p = clamp01(p);
+    s.q = clamp01(q);
     s.trail.push([s.q, s.p]);
     if (s.trail.length > 400) s.trail.shift();
   }
