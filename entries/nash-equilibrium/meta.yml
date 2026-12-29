@@ -1,0 +1,28 @@
+title: Nash equilibrium
+summary: A choice of strategy for every player in a game such that no player can do better by changing only their own choice while the others keep theirs.
+hook: "John Nash's proof that every finite game has a **Nash equilibrium**, once players may randomize, first appeared in a note two pages long"
+kind: concept
+infobox:
+  field: Game theory
+  introduced_by: John F. Nash Jr.
+  year: 1950
+  key_results: Every finite game has at least one equilibrium in mixed strategies (Nash, 1950–51)
+  used_in: Economics; evolutionary biology; machine learning
+tags: [game-theory, mathematics, economics, decision-making]
+related: [prisoners-dilemma, game-theory, minimax, generative-adversarial-network, evolutionarily-stable-strategy]
+sources:
+  - title: "John F. Nash Jr. (1950), Equilibrium Points in N-Person Games, Proceedings of the National Academy of Sciences 36(1), 48–49"
+    url: https://doi.org/10.1073/pnas.36.1.48
+  - title: "John Nash (1951), Non-Cooperative Games, Annals of Mathematics 54(2), 286–295"
+    url: https://doi.org/10.2307/1969529
+  - title: "The Royal Swedish Academy of Sciences (1994), press release: the Prize in Economic Sciences 1994 to Harsanyi, Nash and Selten"
+    url: https://www.nobelprize.org/prizes/economic-sciences/1994/press-release/
+  - title: "Don Ross, Game Theory, Stanford Encyclopedia of Philosophy (Summer 2023 edition), sections 2.5–2.6"
+    url: https://plato.stanford.edu/archives/sum2023/entries/game-theory/
+  - title: "J. McKenzie Alexander, Evolutionary Game Theory, Stanford Encyclopedia of Philosophy (Spring 2026 edition)"
+    url: https://plato.stanford.edu/archives/spr2026/entries/game-evolutionary/
+  - title: "Goodfellow et al. (2014), Generative Adversarial Networks, arXiv:1406.2661"
+    url: https://arxiv.org/abs/1406.2661
+demo:
+  title: Find the equilibria of four small games
+  description: "Pick a game and drag the dot to choose how often each player makes their first move. The equilibria are where the two best-reply lines cross. Tick the box to let both players drift toward what pays more (two-population replicator dynamics, toy payoffs)."
