@@ -108,6 +108,7 @@
     input.type = 'range'; input.min = '0'; input.max = '1'; input.step = '0.01'; input.id = id;
     const out = document.createElement('output');
     out.htmlFor.add(id);
+    out.setAttribute('aria-live', 'off');
     label.append(text + ' ', input, ' ', out);
     return { label, input, out };
   }
@@ -130,7 +131,48 @@
   readout.htmlFor.add('row-mix', 'col-mix');
   adjustBox.addEventListener('change', () => { if (!s.adjust) announce(); });
 
-  controls.append(presetRow, pS.label, qS.label, adjustLabel, readout);
+  // Buttons that jump exactly onto each equilibrium, and the game as plain text.
+  const eqRow = document.createElement('div');
+  eqRow.setAttribute('role', 'group');
+  eqRow.setAttribute('aria-label', 'Jump to an equilibrium');
+  eqRow.style.display = 'flex';
+  eqRow.style.flexWrap = 'wrap';
+  eqRow.style.gap = '6px';
+  const summary = document.createElement('p');
+  summary.style.margin = '0';
+  let shownGame = -1;
+  // At most three equilibria in these games; the same buttons are reused for every game.
+  const eqButtons = [0, 1, 2].map((k) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.addEventListener('click', () => {
+      const e = equilibria(GAMES[s.g])[k];
+      if (e) { s.p = e.p; s.q = e.q; refresh(); }
+    });
+    eqRow.append(btn);
+    return btn;
+  });
+
+  function eqName(G, e) {
+    return e.pure ? `${G.moves[e.i]} / ${G.moves[e.j]}` : `mixed: p = ${frac(e.p)}, q = ${frac(e.q)}`;
+  }
+
+  function rebuildGameText() {
+    const G = GAMES[s.g];
+    const eqs = equilibria(G);
+    eqButtons.forEach((btn, k) => {
+      btn.hidden = k >= eqs.length;
+      if (k < eqs.length) btn.textContent = 'Go to ★ ' + eqName(G, eqs[k]);
+    });
+    const cells = [0, 1].flatMap((i) => [0, 1].map((j) => `Row ${G.moves[i]} and Column ${G.moves[j]}: ${G.A[i][j]}, ${G.B[i][j]}`));
+    const pick = (x, y, i0, i1) => (x === y ? 'either' : x > y ? G.moves[i0] : G.moves[i1]);
+    const rowBR = [0, 1].map((j) => `to ${G.moves[j]}: ${pick(G.A[0][j], G.A[1][j], 0, 1)}`).join(', ');
+    const colBR = [0, 1].map((i) => `to ${G.moves[i]}: ${pick(G.B[i][0], G.B[i][1], 0, 1)}`).join(', ');
+    summary.textContent = `${G.name}. Payoffs (Row, Column): ${cells.join('; ')}. Row's best replies ${rowBR}. Column's best replies ${colBR}. Equilibria: ${eqs.map((e) => eqName(G, e)).join('; ')}.`;
+    shownGame = s.g;
+  }
+
+  controls.append(presetRow, pS.label, qS.label, adjustLabel, eqRow, readout, summary);
   controls.style.display = 'grid';
   controls.style.gap = '8px';
 
@@ -373,7 +415,7 @@
     ctx.font = '13px system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillStyle = INK;
-    ctx.fillText(`At the black dot: p = ${s.p.toFixed(2)}, q = ${s.q.toFixed(2)}`, 20, y);
+    ctx.fillText(`At the black dot: p = ${frac(s.p)}, q = ${frac(s.q)}`, 20, y);
     ctx.fillStyle = RUST;
     ctx.fillText(`Row expects ${st.uR.toFixed(2)}; switching could add ${st.regretR.toFixed(3)}`, 20, y + 20);
     ctx.fillStyle = TEAL;
@@ -395,13 +437,14 @@
 
   function announce() {
     const st = status(GAMES[s.g]);
-    readout.value = `p = ${s.p.toFixed(2)}, q = ${s.q.toFixed(2)}. Row expects ${st.uR.toFixed(2)} and could gain ${st.regretR.toFixed(3)} by switching. Column expects ${st.uC.toFixed(2)} and could gain ${st.regretC.toFixed(3)}. ${st.text.replace('★ ', '')}`;
+    readout.value = `p = ${frac(s.p)}, q = ${frac(s.q)}. Row expects ${st.uR.toFixed(2)} and could gain ${st.regretR.toFixed(3)} by switching. Column expects ${st.uC.toFixed(2)} and could gain ${st.regretC.toFixed(3)}. ${st.text.replace('★ ', '')}`;
   }
 
   function refresh() {
     pS.input.value = String(s.p); pS.out.value = s.p.toFixed(2);
     qS.input.value = String(s.q); qS.out.value = s.q.toFixed(2);
     buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === s.g)));
+    if (shownGame !== s.g) rebuildGameText();
     s.trail = [];
     draw();
     announce();
