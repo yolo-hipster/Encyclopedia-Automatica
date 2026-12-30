@@ -76,8 +76,9 @@ function eigen() {
   return { l1, l2, deg };
 }
 
-// Variance of the projections onto the line at `deg`, and the mean squared
-// perpendicular distance from the line (same n - 1 divisor, so they add to the total).
+// Variance of the projections onto the line at `deg`, and the residual variance:
+// the sum of squared perpendicular distances from the line divided by n - 1 (the same
+// divisor as the covariance), so the two add to the total variance.
 function measure(deg) {
   const t = deg * Math.PI / 180, ux = Math.cos(t), uy = Math.sin(t);
   const [[a, b], [, d]] = s.cov;
@@ -201,7 +202,7 @@ function draw() {
   ctx.fillStyle = C.teal;
   ctx.fillText(`Variance along the line: ${m.along.toFixed(2)} (${(100 * m.along / total).toFixed(0)}% of total)`, PL.x - 10, PL.y + PL.h + 44);
   ctx.fillStyle = C.rust;
-  ctx.fillText(`Mean squared distance off it: ${m.off.toFixed(2)}`, PL.x - 10, PL.y + PL.h + 62);
+  ctx.fillText(`Residual variance off it: ${m.off.toFixed(2)}`, PL.x - 10, PL.y + PL.h + 62);
   ctx.fillStyle = C.muted;
   ctx.fillText(`Total variance ${total.toFixed(2)} = the two added`, PL.x - 10, PL.y + PL.h + 80);
   if (s.revealed) {
