@@ -1,0 +1,25 @@
+title: Principal Component Analysis
+summary: A method that rotates a table of correlated measurements into new, uncorrelated axes ordered by how much of the data's variation each one captures, so that a few axes can stand in for many.
+hook: "in a 2008 study, applying **principal component analysis** to DNA from Europeans produced a scatter plot that looks like a map of Europe"
+kind: algorithm
+infobox:
+  task: Finding the directions of greatest variation in numerical data, often to reduce its dimension
+  introduced_by: Karl Pearson (1901) and Harold Hotelling (1933)
+  year: 1901
+  key_parameters: The number of components kept; whether variables are standardised first
+  guarantee: The first k components give the best k-dimensional least-squares approximation of the centred data
+  variants: Correlation-matrix PCA, robust PCA, sparse PCA
+tags: [machine-learning, statistics, unsupervised-learning, dimensionality-reduction]
+related: [dimensionality-reduction, curse-of-dimensionality, autoencoder, k-means, embedding, feature-engineering]
+sources:
+  - title: "Jolliffe and Cadima (2016), Principal component analysis: a review and recent developments, Philosophical Transactions of the Royal Society A 374: 20150202"
+    url: https://pmc.ncbi.nlm.nih.gov/articles/4792409
+  - title: "Shlens (2014), A Tutorial on Principal Component Analysis, arXiv:1404.1100"
+    url: https://arxiv.org/abs/1404.1100
+  - title: "Novembre et al. (2008), Genes mirror geography within Europe, Nature"
+    url: https://faculty.eeb.ucla.edu/Novembre/Novembreetal2008Nature.pdf
+  - title: "Turk and Pentland (1991), Eigenfaces for Recognition, Journal of Cognitive Neuroscience"
+    url: https://www.media.mit.edu/publications/eigenfaces-for-recognition-2
+demo:
+  title: Find the line that best fits a cloud
+  description: Turn a candidate line through a cloud of points and watch the spread along it and the leftover distance off it trade places; the best line for one is the best for the other.
