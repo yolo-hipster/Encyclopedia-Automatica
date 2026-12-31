@@ -1,0 +1,35 @@
+title: Minimax
+summary: A rule for choosing moves in a two-player game where one side's gain is the other's loss. Assume the opponent always replies with its best move, and pick the move whose worst outcome is least bad.
+hook: "Claude Shannon estimated in 1950 that a **minimax** search through every possible game of chess would have to consider about 10^120 variations"
+kind: algorithm
+infobox:
+  task: Choosing a move in a two-player, zero-sum game such as chess or tic-tac-toe
+  introduced_by: John von Neumann (minimax theorem, 1928); Claude Shannon (as a search for chess programs, 1950)
+  year: 1928
+  key_parameters: Search depth; the evaluation function that scores positions where the search stops
+  guarantee: Searched to the end of the game, it plays optimally against an opponent who also plays optimally
+  variants: Negamax; alpha-beta pruning; depth-limited search with an evaluation function
+tags: [game-theory, algorithms, tree-search, game-playing, artificial-intelligence]
+related: [alpha-beta-pruning, deep-blue, nash-equilibrium, game-theory, monte-carlo-tree-search, alphago, john-von-neumann]
+sources:
+  - title: "CS 188 Introduction to Artificial Intelligence (Spring 2024), Note 5: Games, University of California, Berkeley"
+    url: https://inst.eecs.berkeley.edu/~cs188/sp24/assets/notes/cs188-sp24-note05.pdf
+  - title: "Claude E. Shannon (1950), Programming a Computer for Playing Chess, Philosophical Magazine, Series 7, 41(314), 256–275 (full text at Fermat's Library)"
+    url: https://fermatslibrary.com/s/programming-a-computer-for-playing-chess
+  - title: "J. von Neumann (1928), Zur Theorie der Gesellschaftsspiele, Mathematische Annalen 100, 295–320 (EuDML record)"
+    url: https://eudml.org/doc/159291
+  - title: "John Baez (2013), Game Theory (Part 20), course notes, University of California, Riverside"
+    url: https://math.ucr.edu/home/baez/games/games_20.html
+  - title: "Encyclopedia of Mathematics, Minimax principle"
+    url: https://encyclopediaofmath.org/wiki/Minimax_principle
+  - title: "Donald E. Knuth and Ronald W. Moore (1975), An analysis of alpha-beta pruning, Artificial Intelligence 6(4), 293–326"
+    url: https://doi.org/10.1016/0004-3702(75)90019-3
+  - title: "Gérard M. Baudet (1977), On the Branching Factor of the Alpha-Beta Pruning Algorithm, Carnegie-Mellon University technical report"
+    url: https://apps.dtic.mil/sti/tr/pdf/ADA046746.pdf
+  - title: "Jesper Juul (2003), 255,168 ways of playing Tic Tac Toe, The Ludologist"
+    url: https://jesperjuul.net/ludologist/255168-ways-of-playing-tic-tac-toe
+  - title: "Plus Magazine (2014), Tic-tac-toe, the other way around!, Millennium Mathematics Project, University of Cambridge"
+    url: https://plus.maths.org/tic-tac-toe
+demo:
+  title: Play tic-tac-toe against minimax
+  description: "Play against a minimax player and set how many moves ahead it looks. Each empty square shows its true minimax value for the player to move (+1 win, 0 draw, −1 loss). Positions beyond the computer's horizon count as draws; in a new game where you move first, it can be beaten at a look-ahead of 3 or less, and at 4 or more it never loses."
