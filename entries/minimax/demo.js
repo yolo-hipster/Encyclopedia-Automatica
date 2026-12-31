@@ -33,6 +33,7 @@ const s = {
   tally: { you: 0, computer: 0, draw: 0 },
   hover: -1,
   counted: false,
+  blunder: false, // did the computer pick a losing move when a better one existed?
 };
 
 function winner(b) {
@@ -100,7 +101,12 @@ function afterMove() {
     if (!s.counted) {
       s.counted = true;
       if (!w) { s.tally.draw++; s.message = 'Draw. With best play on both sides, tic-tac-toe always ends this way.'; }
-      else if (w === s.human) { s.tally.you++; s.message = 'You win: the computer\u2019s look-ahead was too short to see it coming.'; }
+      else if (w === s.human) {
+        s.tally.you++;
+        s.message = s.blunder
+          ? 'You win: the computer\u2019s look-ahead was too short to see the danger in time.'
+          : 'You win: the computer started from a lost position, and no search can save a lost position.';
+      }
       else { s.tally.computer++; s.message = 'The computer wins.'; }
     }
   } else {
@@ -119,11 +125,15 @@ function computerMove() {
   for (const i of pref) if (scores[i] === best) { pick = i; break; }
   s.examined = examined;
   const trueValue = s.hints ? sign(s.hints[pick]) : 0;
+  const bestTrue = s.hints ? Math.max(...s.hints.filter((v) => v !== null).map(sign)) : 0;
+  const mistake = trueValue < bestTrue;
+  if (mistake) s.blunder = true;
   play(pick);
   if (!gameOver()) {
-    s.message = trueValue < 0
-      ? 'The computer just made a losing move: it could not see far enough. Punish it!'
-      : 'Your move. Click a square or press 1\u20139.';
+    if (mistake && trueValue < 0) s.message = 'The computer just made a losing move: a better one existed, but its look-ahead was too short to see why. Punish it!';
+    else if (mistake) s.message = 'The computer missed a forced win: its look-ahead was too short to find it.';
+    else if (bestTrue < 0) s.message = 'Every move loses here against best play, so the computer\u2019s position is lost whatever it searches. Can you finish it off?';
+    else s.message = 'Your move. Click a square or press 1\u20139.';
   }
 }
 
@@ -134,6 +144,7 @@ function newGame(humanFirst) {
   s.lastMove = -1;
   s.examined = null;
   s.counted = false;
+  s.blunder = false;
   s.message = humanFirst ? 'You are X. Click a square or press 1\u20139.' : 'You are O. Computer is thinking\u2026';
   afterMove();
   if (!humanFirst) s.message = 'Computer is thinking\u2026';
@@ -243,7 +254,7 @@ function draw(now) {
   ctx.font = '13px system-ui, sans-serif'; ctx.fillStyle = MUTED;
   y += 20; ctx.fillText('Positions beyond its horizon score 0, as if drawn.', px, y);
   y += 18;
-  ctx.fillText(s.depth >= 9 ? 'At 9 it sees every game to the end: it never loses.' : 'Too short a horizon and it walks into traps.', px, y);
+  ctx.fillText(s.depth >= 9 ? 'At 9 it searches to the end and plays perfectly.' : 'Too short a horizon and it walks into traps.', px, y);
   y += 22;
   ctx.fillStyle = INK;
   ctx.fillText(s.examined === null ? 'Positions examined for its last move: \u2014'
@@ -269,11 +280,27 @@ function draw(now) {
   ctx.fillText('X: ink cross \u00b7 O: violet ring', bx, by + 3 * cell + 22);
 }
 
+// Text version of the board for screen readers, updated whenever it changes.
+function describe() {
+  const cells = s.board.map((v, i) => {
+    if (v) return `${i + 1} ${v === X ? 'X' : 'O'}`;
+    if (s.showScores && s.hints && s.hints[i] !== null) {
+      const t = sign(s.hints[i]);
+      return `${i + 1} empty (${t > 0 ? 'win' : t < 0 ? 'loss' : 'draw'})`;
+    }
+    return `${i + 1} empty`;
+  });
+  const turn = gameOver() ? 'Game over.' : `${s.toMove === X ? 'X' : 'O'} to move (${s.toMove === s.human ? 'you' : 'computer'}).`;
+  return `Squares: ${cells.join(', ')}. ${turn} Computer look-ahead ${s.depth}. ${s.message}`;
+}
+
 function frame(now) {
   if (s.pendingAt && now >= s.pendingAt && !gameOver() && s.toMove !== s.human) {
     s.pendingAt = 0;
     computerMove();
   }
+  const text = describe();
+  if (text !== status.textContent) status.textContent = text;
   draw(now);
   requestAnimationFrame(frame);
 }
@@ -301,7 +328,7 @@ canvas.addEventListener('pointermove', (e) => { s.hover = cellAt(e); });
 canvas.addEventListener('pointerleave', () => { s.hover = -1; });
 canvas.tabIndex = 0;
 canvas.setAttribute('role', 'img');
-canvas.setAttribute('aria-label', 'Tic-tac-toe board. Press keys 1 to 9 to play a square, reading left to right, top to bottom.');
+canvas.setAttribute('aria-label', 'Tic-tac-toe board. Press keys 1 to 9 to play a square, reading left to right, top to bottom. The board, minimax values and game messages are announced as text.');
 canvas.addEventListener('keydown', (e) => {
   const n = Number(e.key);
   if (n >= 1 && n <= 9) { humanPlay(n - 1); e.preventDefault(); }
@@ -340,6 +367,13 @@ show.type = 'checkbox'; show.checked = true;
 show.addEventListener('change', () => { s.showScores = show.checked; });
 showLabel.append(show, ' Show minimax values');
 controls.appendChild(showLabel);
+
+const status = document.createElement('output');
+status.setAttribute('aria-live', 'polite');
+status.setAttribute('role', 'status');
+// Visually hidden but read by screen readers.
+status.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;';
+controls.appendChild(status);
 
 refreshHints();
 requestAnimationFrame(frame);
