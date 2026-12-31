@@ -319,8 +319,12 @@ function cellAt(evt) {
 function humanPlay(i) {
   if (i < 0 || gameOver() || s.toMove !== s.human || s.board[i]) return;
   const value = s.hints ? sign(s.hints[i]) : 0;
+  const bestTrue = s.hints ? Math.max(...s.hints.filter((v) => v !== null).map(sign)) : 0;
   play(i);
-  if (!gameOver() && value < 0) s.message = 'That move throws the game away against perfect play. Will this computer notice?';
+  if (gameOver()) return;
+  if (value < bestTrue && value < 0) s.message = 'That move throws the game away against perfect play. Will this computer notice?';
+  else if (value < bestTrue) s.message = 'That move gives up a forced win. The game is now a draw with best play.';
+  else if (bestTrue < 0) s.message = 'Every move here loses against best play; this one was no worse than the others.';
 }
 
 canvas.addEventListener('pointerdown', (e) => humanPlay(cellAt(e)));
