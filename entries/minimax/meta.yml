@@ -32,4 +32,4 @@ sources:
     url: https://plus.maths.org/tic-tac-toe
 demo:
   title: Play tic-tac-toe against minimax
-  description: "Play against a minimax player and set how many moves ahead it looks. Each empty square shows its true minimax value for the player to move (+1 win, 0 draw, −1 loss). Positions beyond the computer's horizon count as draws; from a new game it can be beaten at 3 moves or fewer, never at 4 or more."
+  description: "Play against a minimax player and set how many moves ahead it looks. Each empty square shows its true minimax value for the player to move (+1 win, 0 draw, −1 loss). Positions beyond the computer's horizon count as draws; in a new game where you move first, it can be beaten at a look-ahead of 3 or less, and at 4 or more it never loses."
