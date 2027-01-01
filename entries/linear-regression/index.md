@@ -28,7 +28,7 @@ The fitted line $\hat y = 0.5 + 1.4x$ predicts $1.9, 3.3, 4.7, 6.1$. The residua
 
 ## Why least squares
 
-Least squares owes its popularity to easy computation and to the **Gauss–Markov theorem**. Suppose the errors average zero, all have the same spread, and are uncorrelated with each other. Then, among all estimators that are unbiased (right on average) and are linear combinations of the observed $y$ values, the least-squares estimates have the smallest variance. Statisticians summarise this by saying that least squares is BLUE, the best linear unbiased estimator.
+Least squares owes its popularity to easy computation and to the **Gauss–Markov theorem**. Suppose that, for any given values of the predictors, the errors average zero, all have the same spread, and are uncorrelated with each other. Then, among all estimators that are unbiased (right on average) and are linear combinations of the observed $y$ values, the least-squares estimates have the smallest variance. Statisticians summarise this by saying that least squares is BLUE, the best linear unbiased estimator.
 
 ## Common misconceptions
 

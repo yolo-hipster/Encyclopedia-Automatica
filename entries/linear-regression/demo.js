@@ -29,6 +29,7 @@ const state = {
   t0: 0,
   drag: -1,
   showBest: true,
+  cut: 0,        // squares that do not fit inside the plot
 };
 
 const OUTLIER = [10.5, 0.8];
@@ -134,7 +135,12 @@ function drawLine(b0, b1, color, dashed, width) {
   g.restore();
 }
 
+// Returns how many squares do not fit inside the plot. Those are drawn with a
+// dashed violet outline and counted in the panel, because their visible part
+// is smaller than the area that enters the totals.
 function drawSquares(pts, b0, b1) {
+  const L = OX, R = OX + XMAX * U, T = OY - YMAX * U, B = OY;
+  let cut = 0;
   g.save();
   clipPlot();
   for (const [x, y] of pts) {
@@ -144,20 +150,25 @@ function drawSquares(pts, b0, b1) {
     const [px, py] = toPx(x, y);
     const [, pf] = toPx(x, fit);
     // Put the square on whichever side of the point has more room.
-    const left = px + side > OX + XMAX * U;
+    const left = px + side > R && px - L > R - px;
     const sx = left ? px - side : px;
     const top = Math.min(py, pf);
-    g.fillStyle = 'rgba(180, 68, 31, 0.16)';
+    const whole = sx >= L - 0.5 && sx + side <= R + 0.5 && top >= T - 0.5 && top + side <= B + 0.5;
+    if (!whole) cut++;
+    g.fillStyle = whole ? 'rgba(180, 68, 31, 0.16)' : 'rgba(123, 111, 168, 0.18)';
     g.fillRect(sx, top, side, side);
-    g.strokeStyle = 'rgba(180, 68, 31, 0.55)';
-    g.lineWidth = 1;
+    g.strokeStyle = whole ? 'rgba(180, 68, 31, 0.55)' : COL.violet;
+    g.lineWidth = whole ? 1 : 1.5;
+    g.setLineDash(whole ? [] : [5, 4]);
     g.strokeRect(sx, top, side, side);
+    g.setLineDash([]);
     // The residual itself: a vertical segment from the point to the line.
     g.strokeStyle = COL.rust;
     g.lineWidth = 2;
     g.beginPath(); g.moveTo(px, py); g.lineTo(px, pf); g.stroke();
   }
   g.restore();
+  return cut;
 }
 
 function drawPoints(pts) {
@@ -238,7 +249,14 @@ function drawPanel(pts, mine, best) {
     'point of averages (ring).',
     state.idle ? 'Drag a slider or a point to take over.' : 'Drag points to move them.',
   ];
-  notes.forEach((s, i) => g.fillText(s, x0, 298 + i * 16));
+  notes.forEach((s, i) => g.fillText(s, x0, 290 + i * 15));
+  if (state.cut > 0) {
+    g.fillStyle = COL.violet;
+    g.font = 'bold 11px sans-serif';
+    const n = state.cut === 1 ? '1 square runs' : state.cut + ' squares run';
+    g.fillText(n + ' off the plot (dashed);', x0, 372);
+    g.fillText('the totals count the full area.', x0, 387);
+  }
 }
 
 function draw() {
@@ -247,7 +265,7 @@ function draw() {
   g.fillStyle = COL.paper;
   g.fillRect(0, 0, cv.width, cv.height);
   drawAxes();
-  drawSquares(pts, state.icept, state.slope);
+  state.cut = drawSquares(pts, state.icept, state.slope);
   if (state.showBest) drawLine(best.b0, best.b1, COL.teal, true, 2.5);
   drawLine(state.icept, state.slope, COL.rust, false, 2.5);
   // Point of averages, drawn as a ring.
