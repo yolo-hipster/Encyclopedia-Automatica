@@ -14,13 +14,13 @@ const toWorld = (px, py) => [X0 + (px / W) * (X1 - X0), Y1 - (py / H) * (Y1 - Y0
 
 const state = { lr: 0.05, momentum: false, ripples: false, path: [], v: [0, 0], steps: 0, status: '' };
 
-// A tilted, elongated bowl: steep across, shallow along. Optional ripples add local minima.
+// A tilted, elongated bowl: steep across, shallow along. Ripples along the valley add local minima.
 const TH = 0.45, C = Math.cos(TH), S = Math.sin(TH);
 function loss(x, y) {
   const u = x * C + y * S;
   const v = -x * S + y * C;
   let f = 0.1 * u * u + 1.6 * v * v;
-  if (state.ripples) f += 0.35 * (1 - Math.cos(2.2 * x)) * (1 - Math.cos(2.2 * y)) * 0.5;
+  if (state.ripples) f += 0.4 * (1 - Math.cos(2.2 * u));
   return f;
 }
 function grad(x, y) {
@@ -116,7 +116,7 @@ function step() {
     return;
   }
   p.push([nx, ny]);
-  if (Math.hypot(dx, dy) < 1e-4 && Math.hypot(gx, gy) < 1e-3) {
+  if (Math.hypot(dx, dy) < 1e-4 && Math.hypot(gx, gy) < 2e-3) {
     state.status = loss(nx, ny) < 0.01 ? 'Converged to the minimum.' : 'Stuck in a local minimum.';
   } else if (state.steps >= 600) {
     state.status = 'Stopped after 600 steps.';
