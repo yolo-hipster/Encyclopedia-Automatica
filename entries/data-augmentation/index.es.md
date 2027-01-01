@@ -1,0 +1,19 @@
+Un perro sigue siendo un perro tanto si lo fotografiamos de cerca como si lo hacemos desde lejos. El aumento de datos crea nuevos ejemplos de entrenamiento a partir de los que ya tenemos mediante variaciones de este tipo. Así, el modelo ve distintas versiones de la misma tarea, siempre que la variación conserve la respuesta correcta o la modifique de una manera conocida.
+
+## Qué se puede cambiar
+
+En la [clasificación](entry:classification) de imágenes, que consiste en asignar una categoría a cada imagen, pequeños recortes, desplazamientos y cambios de brillo o color pueden variar la vista sin alterar la categoría. Si el modelo también tiene que localizar al perro, al recortar la imagen hay que desplazar y recortar el cuadro delimitador, el rectángulo que indica su posición. Algunas transformaciones aparentemente inocuas son inadecuadas. Reflejar horizontalmente una señal de giro a la izquierda cambia su significado y exige cambiar también la etiqueta.
+
+El mismo principio se aplica a otros datos, aunque cambian las operaciones. En reconocimiento del habla se puede añadir ruido de fondo a grabaciones y conservar la transcripción como respuesta si aún se entiende lo que se dice. SpecAugment oculta intervalos breves de tiempo o bandas de frecuencia en una representación del sonido. En traducción automática, la retrotraducción puede partir de una oración en la lengua de destino, traducirla automáticamente a la de origen y emparejar esa entrada sintética con la oración inicial como respuesta. La traducción automática puede introducir errores, de modo que esos pares no equivalen a nuevas traducciones humanas.
+
+## Por qué pueden ayudar las variaciones
+
+Un modelo entrenado con fotografías tomadas bajo una iluminación similar puede usar el brillo como pista aunque no guarde relación con la categoría. Mostrar distintas condiciones de iluminación plausibles desincentiva ese atajo. Es una forma de [regularización](entry:regularization), una manera de reducir la dependencia de patrones accidentales en los datos de entrenamiento.
+
+Algunos métodos modifican tanto la entrada como la respuesta. Mixup combina dos entradas y sus respuestas en la misma proporción. Si se mezcla un cuarto de una imagen de clase A con tres cuartos de otra de clase B, los objetivos de entrenamiento son 0,25 para A y 0,75 para B, en lugar de una sola categoría. Así se pide al modelo que varíe gradualmente sus predicciones entre ejemplos. Ninguno de estos métodos aporta condiciones realmente nuevas que falten en los datos originales.
+
+## Primero dividir, después aumentar
+
+Antes de crear variantes, reserva ejemplos de validación para elegir el método y ejemplos de prueba para la evaluación final. De lo contrario, podría aparecer en la prueba un recorte de una imagen de entrenamiento. Es una fuga de datos. La información del entrenamiento llega a la evaluación y la puntuación refleja peor el rendimiento con material desconocido. Agrupa los ejemplos que compartan una fuente. Si se quiere trabajar con vídeos nuevos, todos los fotogramas de cada vídeo deben quedar en la misma partición. La [validación cruzada](entry:cross-validation) por grupos aplica esta idea al dividir repetidamente los datos para evaluar el modelo.
+
+Compara un entrenamiento con aumento de datos y otro sin él usando los mismos ejemplos reservados. Examina también subconjuntos relevantes, como las fotos con poca luz. Una transformación puede mejorar el resultado en unas condiciones y empeorarlo en otras sin que se aprecie en la media general. Mantén las variaciones aleatorias del entrenamiento fuera de la evaluación ordinaria. El aumento en tiempo de prueba es un método de predicción distinto. El modelo ya entrenado hace predicciones para varias versiones transformadas de una misma entrada reservada y las combina. Esto no añade ejemplos de entrenamiento ni justifica cambiar la partición reservada.
