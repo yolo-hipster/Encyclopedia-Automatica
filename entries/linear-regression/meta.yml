@@ -1,0 +1,37 @@
+title: Linear Regression
+summary: A method that fits the straight line, or flat surface, that best predicts one quantity from others, usually by making the sum of squared prediction errors as small as possible.
+hook: "the \"regression\" in **linear regression** comes from Francis Galton's 1886 finding that children of unusually tall or short parents tend to be closer to average height"
+kind: concept
+infobox:
+  field: Statistics, machine learning
+  introduced_by: Adrien-Marie Legendre (1805) and Carl Friedrich Gauss (1809), as the method of least squares
+  named_by: Francis Galton
+  year: 1805
+  key_results: Gauss–Markov theorem
+  used_in: Prediction, measuring association between variables, supervised learning
+tags: [statistics, machine-learning, supervised-learning, foundations]
+related: [logistic-regression, gradient-descent, overfitting, regularization, principal-component-analysis, bias-variance-tradeoff, regression-to-the-mean, loss-function]
+sources:
+  - title: "Penn State STAT 462 course notes, 2.2: What is the best fitting line?"
+    url: https://online.stat.psu.edu/stat462/node/92
+  - title: "Penn State STAT 462 course notes, 7.7: Polynomial Regression"
+    url: https://online.stat.psu.edu/stat462/node/158
+  - title: "James, Witten, Hastie and Tibshirani (2013), An Introduction to Statistical Learning, chapter 3: Linear Regression, Springer"
+    url: https://link.springer.com/doi/10.1007/978-1-4614-7138-7_3
+  - title: "Freedman (2004), Notes on the Gauss–Markov theorem, University of California, Berkeley"
+    url: https://www.stat.berkeley.edu/~census/GaussMar.pdf
+  - title: "Duke University STA 290 course notes, Frank Anscombe's Regression Examples, with data from Anscombe (1973), Graphs in Statistical Analysis, The American Statistician 27: 17–21"
+    url: https://www2.stat.duke.edu/courses/Fall03/sta290/Lectures/Anscombe.html
+  - title: "Russell (2020), Significant Statistics, 9.4: Cautions about Regression, Virginia Tech Pressbooks"
+    url: https://pressbooks.lib.vt.edu/introstatistics/chapter/outliers/
+  - title: "Legendre (1805), On the Method of Least Squares, appendix to Nouvelles méthodes pour la détermination des orbites des comètes, English translation (University of York history of statistics pages)"
+    url: https://www.york.ac.uk/depts/maths/histstat/legendre.htm
+  - title: "Suzuki (2007), Legendre, Adrien-Marie, Biographical Encyclopedia of Astronomers, Springer (MacTutor copy)"
+    url: https://mathshistory.st-andrews.ac.uk/BEA/legendre_bea.pdf
+  - title: "Galton (1886), Regression Towards Mediocrity in Hereditary Stature, doi:10.2307/2841583, transcription (University of York history of statistics pages)"
+    url: https://www.york.ac.uk/depts/maths/histstat/galton_reg.htm
+  - title: "Stanton (2001), Galton, Pearson, and the Peas: A Brief History of Linear Regression for Statistics Instructors, Journal of Statistics Education 9(3)"
+    url: https://jse.amstat.org/v9n3/stanton.html
+demo:
+  title: Make the squares as small as possible
+  description: Tilt and shift a line through a scatter of points; each vertical error is drawn as a square, and least squares is the line with the smallest total area. Drag points, or add an outlier to see how hard one stray point pulls.
