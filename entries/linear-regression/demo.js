@@ -80,6 +80,11 @@ function fmt(v, d = 2) {
   return s === '-0.00' ? '0.00' : s;
 }
 
+function equation(b0, b1) {
+  const sign = b1 < 0 && fmt(b1) !== '0.00' ? ' − ' : ' + ';
+  return 'ŷ = ' + fmt(b0) + sign + fmt(Math.abs(b1)) + ' x';
+}
+
 // ---------- drawing ----------
 
 function drawAxes() {
@@ -219,10 +224,10 @@ function drawPanel(pts, mine, best) {
   g.font = '12px sans-serif';
   g.fillStyle = COL.ink;
   g.fillText('Your line:', x0, 204);
-  g.fillText('ŷ = ' + fmt(state.icept) + ' + ' + fmt(state.slope) + ' x', x0 + 10, 222);
+  g.fillText(equation(state.icept, state.slope), x0 + 10, 222);
   const L = leastSquares(pts);
   g.fillText('Least-squares line:', x0, 248);
-  g.fillText('ŷ = ' + fmt(L.b0) + ' + ' + fmt(L.b1) + ' x', x0 + 10, 266);
+  g.fillText(equation(L.b0, L.b1), x0 + 10, 266);
 
   g.fillStyle = COL.grey;
   g.font = '11px sans-serif';
@@ -290,6 +295,21 @@ function syncControls() {
 
 function takeOver() { state.idle = false; }
 
+// Set the line exactly, widening a slider when a fitted value lies outside it,
+// so the least-squares coefficients are never clamped to a different line.
+function widen(input, v, step) {
+  if (!Number.isFinite(v)) return;
+  if (v < Number(input.min)) input.min = String(Math.floor(v / step) * step);
+  if (v > Number(input.max)) input.max = String(Math.ceil(v / step) * step);
+}
+function setLine(b1, b0) {
+  if (!Number.isFinite(b1) || !Number.isFinite(b0)) return;
+  widen(slopeCtl.input, b1, 1);
+  widen(iceptCtl.input, b0, 1);
+  state.slope = b1;
+  state.icept = b0;
+}
+
 slopeCtl.input.addEventListener('input', () => {
   takeOver(); state.slope = Number(slopeCtl.input.value); draw();
 });
@@ -299,8 +319,7 @@ iceptCtl.input.addEventListener('input', () => {
 snapBtn.addEventListener('click', () => {
   takeOver();
   const L = leastSquares(data());
-  state.slope = clamp(L.b1, -1, 2);
-  state.icept = clamp(L.b0, -3, 9);
+  setLine(L.b1, L.b0);
   draw();
 });
 newBtn.addEventListener('click', () => { newPoints(); draw(); });
@@ -350,8 +369,7 @@ function frame(now) {
     const t = (now - state.t0) / 1000;
     const L = leastSquares(data());
     const swing = 0.45 * Math.sin(t * 0.9);
-    state.slope = clamp(L.b1 + swing, -1, 2);
-    state.icept = clamp(L.my - state.slope * L.mx, -3, 9);
+    setLine(L.b1 + swing, L.my - (L.b1 + swing) * L.mx);
     draw();
   }
   requestAnimationFrame(frame);
