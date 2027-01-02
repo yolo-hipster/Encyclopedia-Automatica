@@ -7,10 +7,22 @@ infobox:
   status: "proved"
   solved_by: "Stefan Banach and Alfred Tarski"
   solved_year: 1924
-  depends_on: "Axiom of choice"
+  depends_on: "ZF with the Hahn–Banach theorem suffices"
   status_note: "Five pieces is the minimum (Raphael Robinson, 1947)"
 tags: [mathematics, set-theory, geometry, paradoxes]
 related: [axiom-of-choice, measure-theory, infinity, hausdorff-paradox]
 sources:
   - title: "Tomkowicz & Wagon (2016), The Banach–Tarski Paradox, 2nd edition, Cambridge University Press"
     url: https://doi.org/10.1017/CBO9781107337145
+  - title: "Banach & Tarski (1924), Sur la décomposition des ensembles de points en parties respectivement congruentes, Fundamenta Mathematicae"
+    url: https://www.impan.pl/en/publishing-house/journals-and-series/fundamenta-mathematicae/all/6/0/92559/sur-la-decomposition-des-ensembles-de-points-en-parties-respectivement-congruentes
+  - title: "Robinson (1947), On the decomposition of spheres, Fundamenta Mathematicae"
+    url: https://matwbn.icm.edu.pl/ksiazki/fm/fm34/fm34125.pdf
+  - title: "Pawlikowski (1991), The Hahn–Banach theorem implies the Banach–Tarski paradox, Fundamenta Mathematicae"
+    url: https://matwbn.icm.edu.pl/ksiazki/fm/fm138/fm13813.pdf
+  - title: "Banach (1923), Sur le problème de la mesure, Fundamenta Mathematicae"
+    url: https://matwbn.icm.edu.pl/ksiazki/fm/fm4/fm412.pdf
+  - title: "Hausdorff (1914), Bemerkung über den Inhalt von Punktmengen, Mathematische Annalen"
+    url: https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0075/LOG_0033.pdf
+  - title: "Laczkovich (1990), Equidecomposability and discrepancy; a solution of Tarski's circle-squaring problem, Journal für die reine und angewandte Mathematik"
+    url: https://gdz.sub.uni-goettingen.de/download/pdf/PPN243919689_0404/LOG_0006.pdf
