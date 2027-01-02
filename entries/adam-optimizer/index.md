@@ -2,7 +2,7 @@ Training a neural network means nudging millions of numbers, called parameters, 
 
 ## How it works
 
-Adam still moves each parameter downhill along its [gradient](entry:gradient-descent). The difference is that it keeps two running averages for every parameter, updated at each step $t$, where $g_t$ is the gradient at that step:
+For each parameter, Adam subtracts its bias-corrected running average of recent [gradients](entry:gradient-descent) times the learning rate, divided by the sum of a small positive constant and the square root of the bias-corrected average of squared gradients. If the average of recent gradients and the current gradient have opposite signs, a step can raise the loss. The difference is that it keeps two running averages for every parameter, updated at each step $t$, where $g_t$ is the gradient at that step:
 
 $$
 m_t = \beta_1\, m_{t-1} + (1 - \beta_1)\, g_t
