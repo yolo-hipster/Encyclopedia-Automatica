@@ -22,3 +22,5 @@ sources:
     url: https://hyperphysics.gsu.edu/hbase/atmos/redsun.html
   - title: "Philip Gibbs (1997), Why is the sky blue?, Usenet Physics FAQ (UC Riverside)"
     url: https://math.ucr.edu/home/baez/physics/General/BlueSky/blue_sky.html
+  - title: "Robin Wordsworth (2022), Scattering I, Harvard ES 237, p. 2, eq. (13)"
+    url: https://people.seas.harvard.edu/~rwordsworth/teaching/ES_237/12_scattering_I_notes.pdf

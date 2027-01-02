@@ -2,7 +2,7 @@
 
 ## Physical mechanism and the $\lambda^{-4}$ law
 
-When an electromagnetic wave passes a gas molecule whose diameter is much smaller than the wavelength $\lambda$ (roughly $d \ll \lambda / 10$), the wave's oscillating electric field drives the molecule's electron cloud into oscillation at the same frequency. This induced **oscillating [electric dipole](entry:electric-dipole)** radiates light outward in all directions at the original wavelength.
+When an electromagnetic wave passes a gas molecule whose diameter $d$ is much smaller than the wavelength $\lambda$ ($d \ll \lambda$), the wave's oscillating electric field drives the molecule's electron cloud into oscillation at the same frequency. This induced **oscillating [electric dipole](entry:electric-dipole)** radiates light outward at the original wavelength. In practice, the approximation can be useful for particle diameters up to roughly $\lambda/10$.
 
 In 1871, John William Strutt (Lord Rayleigh) showed that the scattering cross-section (how much light a particle removes from the incoming beam and redirects)—and therefore the scattered intensity $I$ for unpolarized incident light—scales inversely with the fourth power of the wavelength:
 
@@ -13,7 +13,7 @@ Comparing the two ends of the visible spectrum shows how steep this dependence i
 ## Blue skies and red sunsets
 
 - **Daytime sky:** As sunlight enters the atmosphere, nitrogen and oxygen molecules scatter the short-wavelength blue light across the sky in all directions. Looking away from the Sun, you see this scattered blue light rather than empty black space.
-- **Red sunsets:** When the Sun sits near the horizon, its direct rays must travel through a much longer path of dense lower atmosphere—far more air molecules than at midday. Most of the blue and green light is scattered out of the direct beam along the way, leaving the remaining transmitted light rich in longer red and orange wavelengths. (Atmospheric refraction, governed by [Snell's law](entry:snells-law), separately bends rays near the horizon and shifts the Sun's apparent position.)
+- **Red sunsets:** When the Sun sits near the horizon, its direct rays must travel through a much longer path of dense lower atmosphere—far more air molecules than at midday. Most of the blue and green light is scattered out of the direct beam along the way, leaving the remaining transmitted light rich in longer red and orange wavelengths. Aerosols (airborne particles such as fine dust or particles from some volcanic eruptions) can scatter additional short-wavelength light out of the direct beam and deepen the reds. (Atmospheric refraction, governed by [Snell's law](entry:snells-law), separately bends rays near the horizon and shifts the Sun's apparent position.)
 
 ## Why isn't the sky violet?
 
@@ -24,7 +24,7 @@ Violet light ($\approx 380\text{–}420\text{ nm}$) has an even shorter waveleng
 
 ## Polarization of skylight
 
-Because an oscillating electric dipole cannot radiate along its own axis of oscillation, Rayleigh scattering depends on the scattering angle $\theta$ between the incoming ray and the scattered ray:
+An oscillating electric dipole cannot radiate along its own axis. For unpolarized incident light, the scattered intensity depends on the angle $\theta$ between the incoming and scattered rays:
 
 $$I(\theta) \propto 1 + \cos^2 \theta$$
 
